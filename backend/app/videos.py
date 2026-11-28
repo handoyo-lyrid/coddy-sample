@@ -1,13 +1,16 @@
 import re
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from botocore.exceptions import ClientError
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
+from app import jobqueue
 from app.config import get_settings
-from app.db import get_session
+from app.db import get_session, get_session_factory
 from app.models import Video
-from app.schemas import VideoCreate, UploadStarted, video_to_out
+from app.schemas import VideoCreate, VideoOut, UploadStarted, video_to_out
 from app.storage import get_s3_client
 
 MAX_PARTS = 10000
@@ -73,3 +76,96 @@ def create_video(body: VideoCreate, session: Session = Depends(get_session)) -> 
     session.add(video)
     session.commit()
     return UploadStarted(video=video_to_out(video), part_size=part_size, part_count=count)
+
+
+def store_part(video_id: uuid.UUID, part_number: int, body: bytes) -> None:
+    with get_session_factory()() as session:
+        video = get_video_or_404(session, video_id)
+        if video.status != "uploading":
+            raise HTTPException(status_code=409, detail="upload is already finished")
+        if not 1 <= part_number <= part_count(video.size_bytes, video.part_size):
+            raise HTTPException(status_code=400, detail="part number is out of range")
+        expected = expected_part_length(video.size_bytes, video.part_size, part_number)
+        if len(body) != expected:
+            raise HTTPException(status_code=400, detail=f"part {part_number} must be exactly {expected} bytes")
+        get_s3_client().upload_part(
+            Bucket=get_settings().s3_bucket,
+            Key=video.original_key,
+            UploadId=video.upload_id,
+            PartNumber=part_number,
+            Body=body,
+        )
+
+
+@router.put("/{video_id}/parts/{part_number}", status_code=204)
+async def put_part(video_id: uuid.UUID, part_number: int, request: Request) -> Response:
+    declared = request.headers.get("content-length", "")
+    if not declared.isdigit():
+        raise HTTPException(status_code=411, detail="Content-Length is required")
+    if int(declared) > get_settings().upload_part_size_bytes:
+        raise HTTPException(status_code=413, detail="part is larger than the part size")
+    body = await request.body()
+    await run_in_threadpool(store_part, video_id, part_number, body)
+    return Response(status_code=204)
+
+
+def stored_parts(video: Video) -> dict[int, tuple[int, str]]:
+    bucket = get_settings().s3_bucket
+    stored: dict[int, tuple[int, str]] = {}
+    pages = get_s3_client().get_paginator("list_parts").paginate(
+        Bucket=bucket,
+        Key=video.original_key,
+        UploadId=video.upload_id,
+    )
+    for page in pages:
+        for item in page.get("Parts", []):
+            stored[item["PartNumber"]] = (item["Size"], item["ETag"])
+    return stored
+
+
+@router.post("/{video_id}/complete")
+def complete_upload(video_id: uuid.UUID, session: Session = Depends(get_session)) -> VideoOut:
+    video = get_video_or_404(session, video_id)
+    if video.status != "uploading":
+        raise HTTPException(status_code=409, detail="upload is already finished")
+    stored = stored_parts(video)
+    count = part_count(video.size_bytes, video.part_size)
+    missing = [
+        number
+        for number in range(1, count + 1)
+        if number not in stored
+        or stored[number][0] != expected_part_length(video.size_bytes, video.part_size, number)
+    ]
+    if missing:
+        raise HTTPException(status_code=409, detail={"message": "upload is incomplete", "missing_parts": missing})
+    bucket = get_settings().s3_bucket
+    get_s3_client().complete_multipart_upload(
+        Bucket=bucket,
+        Key=video.original_key,
+        UploadId=video.upload_id,
+        MultipartUpload={"Parts": [{"PartNumber": number, "ETag": stored[number][1]} for number in range(1, count + 1)]},
+    )
+    video.status = "processing"
+    video.upload_id = None
+    jobqueue.enqueue(session, "process_video", {"video_id": str(video.id)})
+    session.commit()
+    return video_to_out(video)
+
+
+@router.delete("/{video_id}", status_code=204)
+def cancel_upload(video_id: uuid.UUID, session: Session = Depends(get_session)) -> Response:
+    video = get_video_or_404(session, video_id)
+    if video.status != "uploading":
+        raise HTTPException(status_code=409, detail="only an unfinished upload can be cancelled")
+    try:
+        get_s3_client().abort_multipart_upload(
+            Bucket=get_settings().s3_bucket,
+            Key=video.original_key,
+            UploadId=video.upload_id,
+        )
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] != "NoSuchUpload":
+            raise
+    session.delete(video)
+    session.commit()
+    return Response(status_code=204)

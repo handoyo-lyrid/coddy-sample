@@ -55,3 +55,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 013 into the job branch (8ec1a69). Wrote the spec for task 014 from the reference tried in scratch: the complete test file (16 tests in all, the first five unchanged), and the three routes specified step by step. Ran the final test file against the reference implementation once more in the scratch copy: 61 passed.
 - Learned: added one line to the spec's constraints: repair a damaged file with the file tool, do not use git to restore it.
 - Next: dispatch task 014-upload-parts attempt 1.
+
+## 2026-11-28T04:04Z  S-20261128-0323
+- Did: dispatched task 014 attempt 1 (coder-default, session ses_coddy014uploadparts, 199 seconds, exit 0). Report: DONE. Reviewed the whole diff: only `videos.py`, the test file and the report changed; the test file is identical to the spec; in `videos.py` only import lines changed above the new code, and the helpers and `create_video` are untouched. The three routes follow the spec step by step: `Content-Length` checked before the body is read, store and database work in `run_in_threadpool`, the job queued in the same commit as the status change, `NoSuchUpload` ignored on cancel. No byte-order marks. Reran the three acceptance commands: build exit 0, 61 passed, `videos` and `jobs` empty afterwards. Accepted task 014.
+- Learned: the coder reported that its file tool "did not emit" in this run and wrote the files through the shell instead, checking bytes afterwards. The result is clean. Worth watching: if the file tool keeps failing, runs will get slower.
+- Next: merge task 014, try the library API in the scratch copy, write the spec for task 015.
