@@ -1,11 +1,11 @@
-Written: 2026-11-28T17:15Z by S-20261128-1457 (rollover: ten tasks accepted, continuous mode)
-Working tree: branch job/J004-moments at "J004: rollover checkpoint", clean, all accepted tasks (040, 041, 043 to 050) merged. No coder running, no `.coddy-agent/run.lock`. The owner's five services are running and untouched; their copy still runs the job 3 code.
+Written: 2026-11-28T17:15Z by S-20261128-1715
+Working tree: branch task/051-frontend-moment-list from job/J004-moments (bf49fe6). A coder run of 051 may be in progress (see `.coddy-agent/run.lock`).
 Main directive seen: 2026-11-28 (lists Moments; says stop and ask after 1 job)
 Project directive seen: 2026-11-28
 Supervisor: the owner set Opus 5.5 (`claude-opus-5-5`) at effort high for this job, in conversation, under the profile name `supervisor-default` (see `JOB.md`, Settings).
 
 ## Do next
-1. Dispatch task 051 (`.coddy-agent/tasks/051-frontend-moment-list.md`, spec committed, written from the reference). Expected: 126 frontend tests, type check clean, the style block found once. The reference files are in the session scratch folder of S-20261128-1457 (`<CODDY_HOME>/scratch/S-20261128-1457/ref`, a clone with its own Compose project `momentsref` and ports 18000 and 18080 via `../ports.yaml`); if that folder is gone, review against the spec.
+1. Review task 051 (attempt 1) once the run has ended; if it never ran, dispatch task 051 (`.coddy-agent/tasks/051-frontend-moment-list.md`, spec committed, written from the reference). Expected: 126 frontend tests, type check clean, the style block found once. The reference files are in the session scratch folder of S-20261128-1457 (`<CODDY_HOME>/scratch/S-20261128-1457/ref`, a clone with its own Compose project `momentsref` and ports 18000 and 18080 via `../ports.yaml`); if that folder is gone, review against the spec.
 2. Then task 052 (`.coddy-agent/tasks/052-frontend-panel-moments.md`, spec committed): the panel; expected 129 frontend tests and `docker compose build frontend` exit 0.
 3. Then task 053, search in the library: a search field above the library list (`Library.tsx`), results with file name, time and words; a click opens that video's panel with the player at that time (a `startAt` prop on `VideoPanel` that sets `currentTime` once the metadata has loaded). Uses `searchTranscripts` from `moments.ts`. Write a reference in scratch first.
 4. Then task 054, the page check (`e2e/check.mjs`): extend the walk with a generated video that has a loud part, wait for its moments, dismiss one, accept one, search for a spoken word. Read the screenshots, including the bar of marks at desktop and phone width. A phone-sized test clip must not need the speech model to pass.

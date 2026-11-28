@@ -79,3 +79,7 @@
 - Rollover: this session has accepted ten tasks (040, 041, 043, 044, 045, 046, 047, 048, 049, 050), the limit in `machine.json`, and `continuous` is on. Safe point: no coder running, tree clean, the owner's services untouched; the reference copy `momentsref` keeps running in scratch for the successor.
 - Learned: ten tasks in this session, every one accepted on its first attempt; two dispatches hung before the coder started (standard input), two results got a small fix from the supervisor (041: the spec's flaky test; 044: an untrue docstring sentence).
 - Next: a new session starts in place: reread both directives, the status file, the job file, the next-step note, the coder guide and the coaching notes from disk, then dispatch 051.
+
+## 2026-11-28T17:15Z  S-20261128-1715
+- Did: session start after the rollover: no `STOP`; reread from disk the main directive and the project directive (both unchanged, `Updated` 2026-11-28), `settings.json` (unchanged), the status file, the job file, the next-step note, the coder guide and the coaching notes; framework still 0.6 (efab7d0), skills current; tree clean on `job/J004-moments` at bf49fe6, no lock. The context could not be compacted on request, so this session still remembers the last one; what it does next is what the next-step note says.
+- Next: dispatch task 051-frontend-moment-list attempt 1.
