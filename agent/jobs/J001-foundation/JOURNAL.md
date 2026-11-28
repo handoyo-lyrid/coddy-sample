@@ -34,3 +34,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 001 into the job branch (fast-forward, f1c506a). Wrote the spec for task 002 (backend skeleton, `/api/health` with a check registry, lock file, tests, `backend` and `backend-lock` services). Added decision 10 (dependencies).
 - Learned: tried the planned health module and tests in a scratch container first. Starlette 1.10 prints a deprecation warning when its test client runs on `httpx` and names `httpx2` as the replacement; with `httpx2` 2.16.2 the tests pass with no warning. The spec uses `httpx2`. `useradd` exists in `python:3.13-slim`.
 - Next: dispatch task 002 attempt 1.
+
+## 2026-11-28T02:09Z  S-20261128-0146
+- Did: dispatched task 002 attempt 1 (coder-default, session ses_coddy002backendskeleton, 172 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named, plus a trailing newline added at the end of `compose.yaml` (harmless, kept). Regenerated the lock file myself: identical. Reran all eight acceptance commands: all pass (3 tests pass, `up --wait` exit 0, health body exact, port 127.0.0.1:8000, uid 10001). Also checked from the host: `GET http://127.0.0.1:8000/api/health` returns 200. Accepted task 002.
+- Learned: the coder wrote its report with PowerShell first, corrupted it, noticed and rewrote it with its file tool. Its shell on this machine is PowerShell, so acceptance commands must stay free of shell-specific quoting. Split the planned database task in two (access, then migrations) to keep each near five files; the task table in `JOB.md` is renumbered for tasks not yet specified.
+- Next: merge task 002 into the job branch, write the spec for task 003 (database access).

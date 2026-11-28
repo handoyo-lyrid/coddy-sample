@@ -33,6 +33,34 @@ services:
       retries: 20
       start_period: 10s
 
+  backend:
+    build: ./backend
+    env_file:
+      - .env.example
+      - path: .env
+        required: false
+    depends_on:
+      db:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  backend-lock:
+    profiles: ["tools"]
+    image: python:3.13-slim
+    working_dir: /work
+    volumes:
+      - ./backend:/work
+    command: ["sh", "-c", "pip install --quiet --root-user-action=ignore --disable-pip-version-check pip-tools==7.7.0 && pip-compile --quiet --strip-extras --no-header --output-file requirements.txt requirements.in"]
+
 volumes:
   db-data:
   storage-data:
