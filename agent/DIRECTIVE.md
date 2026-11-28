@@ -1,6 +1,6 @@
 # Project directive: Moments
 
-Updated: 2026-11-27 by the owner (drafted with Claude)
+Updated: 2026-11-28 by the owner (three changes written in by the supervisor on the owner's order in conversation: RustFS instead of MinIO, nginx and a headless browser image in the grants)
 
 What to build in this project, and the rules that apply inside it. It lives in the project repository at `agent\DIRECTIVE.md` and travels with the code. The supervisor reads it when it starts work on this project and rereads it at every checkpoint. Agents never edit this file.
 
@@ -16,7 +16,7 @@ It is also the first real project for the Coddy framework, so how the work goes 
 
 - **The app suggests, a person decides.** "Important" is personal. The app proposes ranked candidate moments with a reason for each; nothing is exported until a person accepts it.
 - **Everything runs locally.** One `docker compose up` starts the whole system. No cloud services.
-- **Four parts:** a relational database (Postgres), S3-compatible object storage (MinIO), a backend with background workers, and a web frontend.
+- **Four parts:** a relational database (Postgres), S3-compatible object storage (RustFS; the official MinIO images can no longer be pulled), a backend with background workers, and a web frontend.
 - **Preferred stack:** Python for the backend and workers, React with TypeScript for the frontend, ffmpeg for all video work. The supervisor may propose something else before job 1 starts, by stopping and asking with its reasons. After job 1 the stack is fixed.
 - **Single user, no accounts.** The app listens on localhost only. Do not add sign-in, sharing links or multi-user features unless a later directive asks.
 
@@ -66,7 +66,8 @@ In priority order. One item is one job. The supervisor works on the first item t
 Actions normally reserved for humans (ground rule G11) that agents may take inside this project only.
 
 - Add dependencies a task needs, pinned, each recorded in `agent/DECISIONS.md` with a one-line reason.
-- Pull public container images for Postgres, MinIO and language runtimes.
+- Pull public container images for Postgres, RustFS, nginx and language runtimes.
+- Pull a public headless browser image (for example Playwright's) and use it for scripted checks of the app's own pages. It loads the local app and nothing else.
 - Merge accepted task branches into the job's own branch, `job/JNNN-name`.
 
 Not granted here: merging into `main`, pushing, and anything else in G11. The owner reviews and merges each job branch.
