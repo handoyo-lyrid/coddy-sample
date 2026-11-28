@@ -49,3 +49,7 @@ Run these in the repository root, in this order. Other containers of this projec
 - `docker compose ps --format "{{.Service}} {{.State}}"`: prints exactly five lines, in any order: `backend running`, `db running`, `frontend running`, `storage running` and `worker running`.
 - `docker compose build backend`: exit code 0.
 - `docker compose run --rm backend pytest -q`: exit code 0, and the last line of the output contains `114 passed`. The tests use their own database and bucket, so the running worker does not disturb them.
+
+## Review notes (after attempt 1)
+- Attempt 1 ended before anything was changed, for a reason outside the task: the model provider refused further requests. Nothing is wrong with the spec and nothing has been done yet. Start from the beginning.
+- Required change: make the one edit to `compose.yaml` with your file editing tool. Do not run `python` on the host to edit the file (coder guide, "Always" 1 and 3). If your editing tool fails, write a BLOCKED report that says so; do not keep trying shell commands.

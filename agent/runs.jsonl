@@ -17,3 +17,4 @@
 {"at":"2026-11-28T04:19:39Z","task":"017-process-video","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy017processvideo","exit":0,"seconds":182}
 {"at":"2026-11-28T04:28:04Z","task":"018-media-delivery","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy018mediadelivery","exit":0,"seconds":161}
 {"at":"2026-11-28T04:35:58Z","task":"019-test-isolation","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy019testisolation","exit":0,"seconds":173}
+{"at":"2026-11-28T04:52:41Z","task":"020-worker-service","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy020workerservice","exit":1,"seconds":34}
