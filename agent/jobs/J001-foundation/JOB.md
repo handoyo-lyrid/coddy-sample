@@ -36,7 +36,7 @@ Decisions: `agent/DECISIONS.md` entries 1 to 9.
 | 006 | frontend-toolchain: Vite, React, TypeScript, Vitest, lock file, test container | accepted |
 | 007 | status-page: fetch `/api/health`, show backend, database and storage | accepted |
 | 008 | frontend-image: nginx runtime, `/api` proxy, `frontend` service | accepted |
-| 009 | readme: how to run and test | planned |
+| 009 | readme: how to run and test | accepted |
 
 ## Outcome
 Not closed yet.

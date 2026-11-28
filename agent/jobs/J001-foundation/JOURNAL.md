@@ -106,3 +106,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 008 into the job branch (fast-forward, 93fa370). Wrote the spec for task 009 (README): headings fixed, every command and fact supplied and already checked, the coder writes it up. Confirmed two facts for it: `docker compose build backend frontend frontend-test` builds all three images in one command, and the volumes are named `moments_db-data` and `moments_storage-data`.
 - Learned: `docker compose run` uses an existing image without rebuilding, so after a code change the tests need a rebuild first. The README says so.
 - Next: dispatch task 009 attempt 1.
+
+## 2026-11-28T03:16Z  S-20261128-0146
+- Did: dispatched task 009 attempt 1 (coder-default, session ses_coddy009readme, 30 seconds, exit 0). Report: DONE. Reviewed: only `README.md` and the report changed. Read the whole README against the spec: ten sections in the given order, every command and fact as supplied, nothing invented, no default credential, ASCII, LF, 143 lines. Reran the seven acceptance checks: six find their text, the credential check finds nothing. Accepted task 009. Brought the project facts in `AGENTS.md` up to date (supervisor's own edit).
+- Learned: the coder ran `node -e` on the host once, to check the bytes of its own report. Spec 009 did not repeat the "nothing runs on the host" line of the earlier specs. Read-only and harmless, but every spec should carry that line.
+- Next: merge task 009, verify the job's "Done when" list from a fresh clone with a clean build.
