@@ -40,7 +40,7 @@ Decisions: `agent/DECISIONS.md` entries 13 to 19 (and 7 for the queue table).
 | 019 | test-isolation: tests use their own database and bucket | accepted |
 | 020 | worker-service: `worker` in Compose | accepted |
 | 021 | frontend-api: video client and chunked upload | accepted |
-| 022 | frontend-library: the library view as a component (upload, list, player) | planned |
+| 022 | frontend-library: the library view as a component (upload, list, player) | accepted |
 | 027 | frontend-shell: two views switched by buttons, status page in its own file, comments in the job 1 frontend files | planned |
 | 024 | docs-core: document config, db, storage, health and main; a test that every backend module is documented | planned |
 | 025 | docs-data: document models, schemas and the job queue | planned |

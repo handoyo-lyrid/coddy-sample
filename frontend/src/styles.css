@@ -61,3 +61,82 @@ button {
   padding: 0.4rem 0.9rem;
   cursor: pointer;
 }
+
+/* Library view (Library.tsx) */
+
+.upload-button {
+  display: block;
+  font-weight: 600;
+}
+
+.upload-button input {
+  display: block;
+  margin-top: 0.5rem;
+  font: inherit;
+  font-weight: 400;
+}
+
+.upload-list,
+.video-list {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+.upload-list li {
+  padding: 0.25rem 0;
+}
+
+/* Everything that reports a failure uses the same red as the status page. */
+.upload-list li[data-state="error"],
+.load-error,
+.video-list li[data-state="failed"] .video-state {
+  color: #cf222e;
+}
+
+.video-list li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+/* Thumbnails keep one shape whatever the video's own shape is, so the list stays even. */
+.video-list img,
+.no-thumbnail {
+  flex: none;
+  width: 8rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.video-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.video-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.video-details,
+.video-state {
+  font-size: 0.9rem;
+}
+
+.player video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  background: #000;
+}
+
+.player button {
+  margin-top: 0.5rem;
+}
