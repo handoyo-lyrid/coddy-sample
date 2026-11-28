@@ -41,6 +41,8 @@ mako==1.4.3
     # via alembic
 markupsafe==3.0.4
     # via mako
+numpy==2.5.5
+    # via -r requirements.in
 opentelemetry-api==1.45.2
     # via fastapi
 packaging==26.4

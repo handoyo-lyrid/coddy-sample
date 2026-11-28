@@ -7,3 +7,4 @@ psycopg[binary]
 alembic
 pydantic-settings
 boto3
+numpy

@@ -87,3 +87,45 @@ def make_large_clip(path: Path, seconds: float = 1) -> Path:
     """H.264 in MP4, 1920x1080, 30 frames per second, no audio. Larger than a preview may be."""
     _run(_video("1920x1080", 30, seconds) + ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)])
     return path
+
+
+# Where the clip made by make_moments_clip has something to find, in seconds from its start. Tests
+# compare what the analysis finds with these.
+MOMENTS_CLIP_SECONDS = 30.0
+MOMENTS_SPEECH = (3.0, 6.0)
+MOMENTS_LOUD = (12.0, 16.0)
+MOMENTS_CROWD = (20.0, 24.0)
+MOMENTS_CUTS = (10.0, 20.0)
+MOMENTS_WORDS = "Happy birthday to you. Look at the dolphins!"
+
+
+def make_moments_clip(path: Path) -> Path:
+    """H.264 and AAC in MP4, 640x360, 30 seconds, with something in it for the analysis to find.
+
+    The picture is three shots of ten seconds each (a test pattern, colour bars, a fractal), so it cuts
+    to a new scene at MOMENTS_CUTS. The sound is a quiet tone throughout, with a synthetic voice saying
+    MOMENTS_WORDS from the start of MOMENTS_SPEECH, a loud tone during MOMENTS_LOUD and loud pink noise,
+    which sounds like a cheering crowd, during MOMENTS_CROWD.
+    """
+    mix = (
+        "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v];"
+        "[3:a]volume=-30dB[quiet];"
+        f"[4:a]adelay={int(MOMENTS_SPEECH[0] * 1000)}:all=1[speech];"
+        f"[5:a]adelay={int(MOMENTS_LOUD[0] * 1000)}:all=1[loud];"
+        f"[6:a]adelay={int(MOMENTS_CROWD[0] * 1000)}:all=1[crowd];"
+        "[quiet][speech][loud][crowd]amix=inputs=4:duration=first:normalize=0[a]"
+    )
+    loud_seconds = MOMENTS_LOUD[1] - MOMENTS_LOUD[0]
+    crowd_seconds = MOMENTS_CROWD[1] - MOMENTS_CROWD[0]
+    _run(
+        ["-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=10"]
+        + ["-f", "lavfi", "-i", "smptebars=size=640x360:rate=30:duration=10"]
+        + ["-f", "lavfi", "-i", "mandelbrot=size=640x360:rate=30,trim=duration=10"]
+        + ["-f", "lavfi", "-i", f"sine=frequency=330:sample_rate=48000:duration={MOMENTS_CLIP_SECONDS}"]
+        + ["-f", "lavfi", "-i", f"flite=text='{MOMENTS_WORDS}':voice=slt"]
+        + ["-f", "lavfi", "-i", f"sine=frequency=880:sample_rate=48000:duration={loud_seconds}"]
+        + ["-f", "lavfi", "-i", f"anoisesrc=color=pink:amplitude=0.5:seed=7:sample_rate=48000:duration={crowd_seconds}"]
+        + ["-filter_complex", mix, "-map", "[v]", "-map", "[a]"]
+        + ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ac", "2", str(path)]
+    )
+    return path
