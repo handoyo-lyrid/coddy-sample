@@ -109,3 +109,50 @@ Frontend (all task 006, exact versions in `frontend/package.json`):
 - **Why:** later jobs upload files of several gigabytes and play video. nginx streams request bodies without buffering (`proxy_request_buffering off`, no body size limit) and handles range requests.
 - **Alternatives offered to the owner:** serve the built files from the Node image with Vite's preview server (inside the written grant, not meant for production); let the backend serve them (no frontend container).
 - **Details:** nginx resolves `backend` through Docker's DNS at request time (`resolver 127.0.0.11` and a variable in `proxy_pass`), so the page is served while the backend is down and the proxy recovers after a backend restart. Checked in scratch: with the backend stopped the page returns 200 and `/api/health` returns 502; after the backend starts again `/api/health` returns 200 without restarting nginx. The frontend container receives no environment file, so it never holds the database or storage credentials.
+
+## 13. Uploads go through the backend in fixed-size parts (2026-11-28, J002)
+
+- **Decision:** the browser cuts the file into parts of a size the server names (default 16 MiB) and sends each part in its own request. The backend passes each part on to the object store as one part of an S3 multipart upload, and completes the multipart upload at the end. The backend never holds more than one part in memory, whatever the file size.
+- **API:**
+  - `POST /api/videos` with `{"filename", "size_bytes", "content_type"}` returns 201 with `{"video": <video>, "part_size": <bytes>, "part_count": <n>}`.
+  - `PUT /api/videos/{id}/parts/{n}` with the raw bytes of part `n` (1-based) returns 204. The body length must be exactly the expected length of that part. A part may be sent again.
+  - `POST /api/videos/{id}/complete` checks that the store holds every part at its expected size, completes the upload, sets the video to `processing`, queues its processing job and returns the video.
+  - `DELETE /api/videos/{id}` cancels an upload that is still `uploading`. A completed original is never deleted (project constraint), so any other status answers 409.
+- **Why:** bounded memory by construction; a failed part is retried alone; progress is simple to show; every handler can be tested with small requests. Nothing but the backend needs to reach the object store, so the store stays unpublished and needs no CORS setup.
+- **Alternatives:** one streaming request per file (no retry or resume, and request-body streaming in the web framework); presigned multipart URLs straight to the store (the store must be published to the browser, signed for a second host name, and configured for CORS).
+- **Checked against RustFS 1.0.7:** create, upload part, repeat a part, list parts (sizes and ETags), complete, abort; a non-last part under 5 MiB is refused with `EntityTooSmall` at completion; ranged GET returns 206 with `Content-Range`, a range past the end gives `InvalidRange` (416).
+- **The part upload handler is the one `async def` handler** (it must read the raw body); it calls the store in a worker thread. Everything else stays synchronous (decision 2).
+
+## 14. Data model for videos (2026-11-28, J002)
+
+- **Table `videos`:** `id` uuid primary key (made by the app, also used in object keys); `filename` text (as given by the browser, for display only); `content_type` text null; `size_bytes` bigint; `status` text, one of `uploading`, `processing`, `ready`, `failed`; `original_key` text; `upload_id` text null (the store's multipart upload id while uploading); `part_size` bigint; `duration_seconds` double null; `width` and `height` integer null (as displayed, after rotation); `rotation` integer null; `video_codec` text null; `has_audio` boolean null; `is_hdr` boolean null; `recorded_at` timestamptz null; `thumbnail_key` and `preview_key` text null; `error` text null; `created_at` and `updated_at` timestamptz default now. Index on `created_at`.
+- **Object keys:** `originals/{id}/original.{ext}` (the extension only if it is 1 to 8 letters or digits, lower-cased; otherwise no extension), `thumbnails/{id}.jpg`, `previews/{id}.mp4`. The file name a person gave never appears in a key.
+- **ORM:** SQLAlchemy declarative models in `backend/app/models.py` for `videos` and `jobs`. Migrations stay hand-written; a test compares the models with the migrated database so they cannot drift apart.
+- **A video as the API returns it:** `id`, `filename`, `status`, `size_bytes`, `duration_seconds`, `width`, `height`, `recorded_at`, `created_at`, `error`, `thumbnail_url`, `preview_url`. The two URLs are null until the video is `ready`.
+
+## 15. Processing a video (2026-11-28, J002)
+
+- **Decision:** after an upload completes, one job of kind `process_video` probes the original, makes the thumbnail and the preview, and stores the results. ffmpeg and ffprobe read the original straight from the object store through a presigned URL on the internal endpoint, with range requests, so a multi-gigabyte original is never copied to local disk or held in memory. Only the thumbnail and the preview are written to a temporary folder before being uploaded.
+- **ffmpeg comes from Debian** (`apt-get install ffmpeg` in the backend image, version 7.1.5 on 2026-11-28, with libx264, libx265, zscale and tonemap). The backend image grows from about 340 MB to about 970 MB. A static build from a third party was ruled out: it would add a download from a source nobody here vouches for.
+- **Probe:** duration from the container; width and height swapped when the display matrix says 90 or 270 degrees; recording time from the `creation_time` tag, then `com.apple.quicktime.creationdate`; HDR when the transfer characteristic is `smpte2084` or `arib-std-b67`.
+- **Preview:** H.264 high profile, `yuv420p`, AAC stereo at 128k when the source has audio, MP4 with the index at the front (`+faststart`). Long side at most 1280, never upscaled. Constant frame rate at the source's average rate, capped at 30. HDR sources are tone-mapped to SDR (zscale and tonemap, hable). Source metadata is not copied into the preview (it can hold a location).
+- **Thumbnail:** one JPEG frame from second 1 (or the middle of a shorter clip), long side at most 640, tone-mapped when HDR.
+- **Failure:** a file ffprobe cannot read, or one without a video stream, fails the video at once with a plain reason. Any other error is retried (decision 16).
+- **Checked in scratch:** generated plain (H.264), phone-style (HEVC, rotation 90, variable frame rate, MOV, creation time) and HDR (HEVC 10-bit HLG) clips; the commands above produce the expected previews and thumbnails; ffprobe and ffmpeg read from a presigned URL when the index is at the end of the file.
+
+## 16. Queue mechanics (2026-11-28, J002; extends decision 7)
+
+- **Decision:** `backend/app/jobqueue.py` holds the only code that touches `jobs` rows: `enqueue`, `claim` (one row, `FOR UPDATE SKIP LOCKED`, sets `running`, adds one to `attempts`), `succeed`, and `fail` (back to `queued` with `run_after` 30 seconds times the attempt number later while attempts remain, otherwise `failed`).
+- **Worker:** one process, `python -m app.worker`, the backend image with another command, as the Compose service `worker`. It polls once a second. When it starts it puts jobs left in `running` back to `queued`: with one worker, a running job at start-up can only be a leftover from a crash.
+- **Consequence:** running more than one worker needs a lock timeout or a heartbeat first. Not needed for a single user.
+
+## 17. Media delivery (2026-11-28, J002)
+
+- **Decision:** `GET /api/videos/{id}/thumbnail` and `GET /api/videos/{id}/preview` are streamed from the object store by the backend in chunks, with support for one byte range per request (206, `Content-Range`, `Accept-Ranges: bytes`; 416 when the range cannot be served). 404 until the video is `ready`.
+- **Why:** browsers need range requests to seek in a video. Serving through the backend keeps one origin and keeps the store unpublished.
+- **Alternatives:** redirect to a presigned URL on the store (publishes the store and needs a second host name for signing).
+
+## 18. Frontend structure for the library (2026-11-28, J002)
+
+- **Decision:** no router and no new dependency. The app has two views, "Library" and "System status", switched by buttons at the top; the library is the first view. The library asks for the list again every 3 seconds while any video is `uploading` or `processing`.
+- **Upload in the browser:** parts are cut with `File.slice` and sent one after the other with `fetch`; each part is tried up to 3 times. Progress is the share of parts sent.

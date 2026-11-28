@@ -1,0 +1,43 @@
+# J002: Library: upload and browse
+
+Status: OPEN
+Opened: 2026-11-28 by S-20261128-0323
+Source: project directive work queue item "Library: upload and browse"
+Project directive updated: 2026-11-27
+Main directive updated: 2026-11-28
+
+## Settings
+None set on the work queue item. Machine defaults apply: supervisor `supervisor-default` at effort `high`, coder `coder-default`, no escalation profiles.
+
+## Goal
+A person can upload videos of several gigabytes from the browser without the backend holding the file in memory. Originals go to object storage. For each video the app records duration, resolution and recording time, makes a poster thumbnail, and makes a browser-playable preview. The library page lists videos and plays them.
+
+## Done when
+- An automated test uploads a generated sample clip, then finds it in the library API with correct duration, a thumbnail and a playable preview.
+- Phone-style input (HEVC, rotated, variable frame rate) is covered by at least one test.
+- Project constraint for every job: the README is current and all tests pass from a clean clone (`docker compose run --rm backend pytest -q`, `docker compose run --rm frontend-test`).
+
+## Approach
+Backend first, bottom up, each task testable on its own: media probing with ffmpeg, the data model, the job queue, the upload API, the library API, thumbnail and preview generation, the worker that ties them together, media delivery with range requests, the worker service. Then the frontend: API client and upload logic, then the library page. The supervisor verifies the "Done when" list from a fresh clone before closing the job, and uploads a clip through the running system once.
+
+Decisions: `agent/DECISIONS.md` entries 13 to 18 (and 7 for the queue table).
+
+## Tasks
+
+| ID | Title | Status |
+|---|---|---|
+| 010 | media-probe: ffmpeg in the backend image, `probe()`, generated test clips | planned |
+| 011 | video-model: ORM models, `videos` table migration, sessions | planned |
+| 012 | job-queue: enqueue, claim, succeed, fail and retry | planned |
+| 013 | upload-api: create, upload parts, complete, cancel | planned |
+| 014 | library-api: list and get videos | planned |
+| 015 | media-transform: thumbnail and preview generation | planned |
+| 016 | process-video: the processing job and the worker loop | planned |
+| 017 | media-delivery: thumbnail and preview endpoints with range requests | planned |
+| 018 | worker-service: `worker` in Compose | planned |
+| 019 | frontend-api: video client and chunked upload | planned |
+| 020 | frontend-library: library page, upload and player | planned |
+| 021 | readme: bring the README up to date | planned |
+
+## Outcome
+Not closed yet.
