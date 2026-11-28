@@ -28,7 +28,7 @@ Decisions: `agent/DECISIONS.md` entries 13 to 18 (and 7 for the queue table).
 |---|---|---|
 | 010 | media-probe: ffmpeg in the backend image, `probe()`, generated test clips | accepted |
 | 011 | video-model: ORM models, `videos` table migration, sessions | accepted |
-| 012 | job-queue: enqueue, claim, succeed, fail and retry | planned |
+| 012 | job-queue: enqueue, claim, succeed, fail and retry | accepted |
 | 013 | upload-api: create, upload parts, complete, cancel | planned |
 | 014 | library-api: list and get videos | planned |
 | 015 | media-transform: thumbnail and preview generation | planned |

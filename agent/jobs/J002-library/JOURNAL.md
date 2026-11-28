@@ -35,3 +35,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 011 into the job branch (ed7d642). Tried reference queue functions and their tests in the scratch copy: 45 backend tests pass (32 existing, 13 new), including one where a row locked by another transaction is skipped. Wrote the spec for task 012: the test file given complete, the five functions specified by behaviour, with who commits stated for each.
 - Learned: decided that `enqueue` leaves the commit to its caller (so a video and its job are written together) while `claim`, `succeed`, `fail` and `requeue_running` commit themselves. Tests that commit rows clean the `jobs` table before and after each test.
 - Next: dispatch task 012-job-queue attempt 1.
+
+## 2026-11-28T03:52Z  S-20261128-0323
+- Did: dispatched task 012 attempt 1 (coder-default, session ses_coddy012jobqueue, 68 seconds, exit 0). Report: DONE. Reviewed: only `jobqueue.py`, the test file and the report changed; the test file is identical to the spec; `jobqueue.py` uses `with_for_update(skip_locked=True)`, commits where the spec says and nowhere else, and has no raw SQL. Reran the three acceptance commands: build exit 0, 45 passed, `jobs` empty afterwards. Accepted task 012.
+- Learned: nothing new.
+- Next: merge task 012, try the upload API in the scratch copy, write the spec for task 013.
