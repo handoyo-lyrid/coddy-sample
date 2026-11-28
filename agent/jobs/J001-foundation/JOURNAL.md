@@ -80,3 +80,9 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 006 attempt 1 (coder-default, session ses_coddy006frontendtoolchain, 259 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named; the six exact-content source files and the generated `package-lock.json` are byte-identical to the versions tried in scratch; no byte-order marks; no `node_modules` or `dist` left on the host. Reran the six acceptance commands: all pass (1 test in 2.3 seconds from the image, typecheck clean, build succeeds, default services are still only db, storage, backend). Accepted task 006.
 - Learned: frontend tests take about 2 seconds from the image against 48 from a bind mount.
 - Next: merge task 006, try the status page logic and its tests in scratch (fake fetch, timers), write the spec for task 007.
+
+## 2026-11-28T02:44Z  S-20261128-0146
+- Did: merged task 006 into the job branch (fast-forward, 1453efd). Wrote a throwaway reference version of the status page and its tests in scratch and ran it in a Node container from a copy of the accepted `frontend/`: 12 tests pass, typecheck clean, build succeeds. Wrote the spec for task 007: the two test files are given complete, the implementation is specified by behaviour and names, and the coder writes it.
+- Learned: in the Vitest jsdom environment the global `Response` is available for a fake fetch; `vi.useFakeTimers()` with `await act(async () => { await vi.advanceTimersByTimeAsync(10000) })` drives the 10 second refresh reliably.
+- Decided (small, recorded here, not a DECISIONS entry): the page refreshes every 10 seconds and has a "Check again" button; state is always written as text (OK, Error, Unknown) so colour is never the only signal.
+- Next: dispatch task 007 attempt 1.
