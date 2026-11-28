@@ -43,7 +43,7 @@ Decisions: `.coddy-agent/DECISIONS.md` entries 28 to 33. The queue, the worker, 
 | 051 | frontend-moment-list: the candidates and their bar on the timeline | accepted |
 | 052 | frontend-panel-moments: the candidates in the video panel (split from 051 before any dispatch) | accepted |
 | 053 | frontend-search: a search over what was said | accepted |
-| 054 | frontend-library-search: the search in the library, opening a video at the time found (split from 053 before any dispatch) | planned |
+| 054 | frontend-library-search: the search in the library, opening a video at the time found (split from 053 before any dispatch) | accepted |
 | 055 | page-check: moments in a real browser | planned |
 | 056 | readme: bring the README up to date | planned |
 

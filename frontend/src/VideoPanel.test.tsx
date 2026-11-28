@@ -164,6 +164,35 @@ describe("VideoPanel", () => {
     expect(play).toHaveBeenCalledTimes(1);
   });
 
+  it("starts the player at the time it was opened at, once the video's length is known", async () => {
+    const api = fakeApi();
+    const { container } = render(
+      <VideoPanel video={VIDEO} onClose={vi.fn()} startAt={12.5} createClip={api.createClip} listClips={api.listClips} listMoments={api.listMoments} />,
+    );
+    const player = container.querySelector("video") as HTMLVideoElement;
+    let position = 0;
+    Object.defineProperty(player, "currentTime", {
+      configurable: true,
+      get: () => position,
+      set: (value: number) => {
+        position = value;
+      },
+    });
+    fireEvent.loadedMetadata(player);
+    expect(position).toBe(12.5);
+    await screen.findByText("No clips yet.");
+  });
+
+  it("leaves the player at the start when it was not opened at a time", async () => {
+    const { container } = renderPanel();
+    const player = container.querySelector("video") as HTMLVideoElement;
+    const setter = vi.fn();
+    Object.defineProperty(player, "currentTime", { configurable: true, get: () => 0, set: setter });
+    fireEvent.loadedMetadata(player);
+    expect(setter).not.toHaveBeenCalled();
+    await screen.findByText("No clips yet.");
+  });
+
   it("loads the clips again after a moment was accepted, so its clip shows up", async () => {
     const { acceptMoment, listClips } = renderPanel();
     await screen.findByText("No clips yet.");

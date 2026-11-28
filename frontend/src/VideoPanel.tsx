@@ -16,6 +16,8 @@ interface VideoPanelProps {
   video: Video;
   /** Called when the person presses Close. */
   onClose: () => void;
+  /** Where the player starts, in seconds, when a search opened the panel; the start of the video otherwise. */
+  startAt?: number;
   /** Sends a new clip to the API; handed on to the editor; tests pass a fake. */
   createClip?: (clip: NewClip) => Promise<Clip>;
   /** Fetches the video's clips; handed on to the list; tests pass a fake. */
@@ -36,7 +38,7 @@ interface VideoPanelProps {
  * cut from the original.
  */
 export default function VideoPanel(props: VideoPanelProps) {
-  const { video, onClose, createClip, listClips, listMoments, startAnalysis, updateMoment, acceptMoment } = props;
+  const { video, onClose, startAt, createClip, listClips, listMoments, startAnalysis, updateMoment, acceptMoment } = props;
   const player = useRef<HTMLVideoElement>(null); // the editor asks the player where it is, and the ref is how the panel reaches the player
   const [made, setMade] = useState(0); // counts the clips made in this panel; the list loads again whenever it changes
 
@@ -52,7 +54,16 @@ export default function VideoPanel(props: VideoPanelProps) {
   return (
     <div className="player">
       <h3>{video.filename}</h3>
-      <video ref={player} controls src={video.preview_url ?? undefined} poster={video.thumbnail_url ?? undefined} />
+      {/* A position can only be set once the browser knows the video's length, hence onLoadedMetadata. */}
+      <video
+        ref={player}
+        controls
+        src={video.preview_url ?? undefined}
+        poster={video.thumbnail_url ?? undefined}
+        onLoadedMetadata={(event) => {
+          if (startAt !== undefined) event.currentTarget.currentTime = startAt;
+        }}
+      />
       <button type="button" onClick={onClose}>
         Close
       </button>

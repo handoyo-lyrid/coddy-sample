@@ -1,10 +1,13 @@
-// The library view: a person adds videos, sees each one with its state, and plays the ready ones.
-// It talks to the backend only through the two functions passed in as props, so the tests can pass fakes.
+// The library view: a person adds videos, sees each one with its state, plays the ready ones, and
+// searches what was said in them. It talks to the backend only through the functions passed in as
+// props, so the tests can pass fakes.
 
 import { useCallback, useEffect, useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 
+import Search from "./Search";
 import VideoPanel from "./VideoPanel";
+import type { SearchResults } from "./moments";
 import { formatDuration, formatSize, listVideos, uploadVideo } from "./videos";
 import type { Video, VideoPage } from "./videos";
 
@@ -15,13 +18,22 @@ export const POLL_MILLISECONDS = 3000;
 interface LibraryProps {
   list?: () => Promise<VideoPage>;
   upload?: (file: File, onProgress: (fraction: number) => void) => Promise<Video>;
-  /** Builds the panel for the video a person chose to play. Tests pass a stand-in. */
-  renderPanel?: (video: Video, close: () => void) => ReactNode;
+  /**
+   * Builds the panel for the video a person chose to play. startAt is where its player starts, in
+   * seconds, when a search opened it, and null otherwise. Tests pass a stand-in.
+   */
+  renderPanel?: (video: Video, close: () => void, startAt: number | null) => ReactNode;
+  /** Runs a search over what was said; handed on to the search; tests pass a fake. */
+  search?: (query: string) => Promise<SearchResults>;
 }
 
-/** The real panel. The key makes React start a fresh panel, with fresh marks, for each video. */
-function defaultPanel(video: Video, close: () => void): ReactNode {
-  return <VideoPanel key={video.id} video={video} onClose={close} />;
+/**
+ * The real panel. The key makes React start a fresh panel, with fresh marks, for each video and for
+ * each jump to a time found by a search, so the player starts where it was asked to.
+ */
+function defaultPanel(video: Video, close: () => void, startAt: number | null): ReactNode {
+  const key = startAt === null ? video.id : `${video.id}@${startAt}`;
+  return <VideoPanel key={key} video={video} onClose={close} startAt={startAt ?? undefined} />;
 }
 
 /** One file this page is uploading or failed to upload. */
@@ -69,11 +81,12 @@ function stateText(video: Video): string | null {
 
 /** The library: add videos, list them with their state, and play the ones that are ready. */
 export default function Library(props: LibraryProps) {
-  const { list = listVideos, upload = uploadVideo, renderPanel = defaultPanel } = props;
+  const { list = listVideos, upload = uploadVideo, renderPanel = defaultPanel, search } = props;
   const [page, setPage] = useState<VideoPage | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [uploads, setUploads] = useState<UploadRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [startAt, setStartAt] = useState<number | null>(null); // where the panel's player starts, when a search opened it
 
   const refresh = useCallback(async () => {
     try {
@@ -132,6 +145,13 @@ export default function Library(props: LibraryProps) {
         Add videos
         <input type="file" accept="video/*" multiple onChange={onFilesChosen} />
       </label>
+      <Search
+        search={search}
+        onOpen={(videoId, seconds) => {
+          setSelectedId(videoId);
+          setStartAt(seconds);
+        }}
+      />
       {uploads.length > 0 && (
         <ul className="upload-list">
           {uploads.map((row) => (
@@ -141,7 +161,7 @@ export default function Library(props: LibraryProps) {
           ))}
         </ul>
       )}
-      {selected !== null && renderPanel(selected, () => setSelectedId(null))}
+      {selected !== null && renderPanel(selected, () => setSelectedId(null), startAt)}
       {loadError !== null && <p className="load-error">The library could not be loaded: {loadError}</p>}
       {page === null && loadError === null && <p>Loading...</p>}
       {page !== null && page.items.length === 0 && <p>No videos yet. Add one to get started.</p>}
@@ -158,7 +178,16 @@ export default function Library(props: LibraryProps) {
                   {state !== null && <span className="video-state">{state}</span>}
                 </div>
                 {video.status === "ready" && (
-                  <button type="button" aria-label={"Play " + video.filename} onClick={() => setSelectedId(video.id)}>Play</button>
+                  <button
+                    type="button"
+                    aria-label={"Play " + video.filename}
+                    onClick={() => {
+                      setSelectedId(video.id);
+                      setStartAt(null);
+                    }}
+                  >
+                    Play
+                  </button>
                 )}
               </li>
             );

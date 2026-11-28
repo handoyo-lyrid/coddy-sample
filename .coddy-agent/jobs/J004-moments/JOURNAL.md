@@ -103,3 +103,7 @@
 ## 2026-11-28T17:25Z  S-20261128-1715
 - Did: merged task 053 (74618b6). Reference of task 054 in the scratch copy (the search in the library, the panel's `startAt`): 139 frontend tests, type check clean, the served page builds. Spec written with the four files given whole: the changes are many small ones spread over each file.
 - Next: dispatch task 054-frontend-library-search attempt 1.
+
+## 2026-11-28T17:27Z  S-20261128-1715
+- Did: dispatched task 054 attempt 1 (session ses_coddy054frontendlibrarysearch, 95 seconds, exit 0), report DONE. Reviewed: only the four named files, the report and the run log; all four byte for byte the reference. Reran: build exit 0, 139 frontend tests passed, type check without errors, `docker compose build frontend` exit 0. Accepted task 054. Every feature of the job is now in the code; what remains is the page check, the README and the final check.
+- Next: merge 054; try the whole job in a real browser against the scratch copy, then the spec for 055.

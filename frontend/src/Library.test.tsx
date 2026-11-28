@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import Library from "./Library";
+import type { SearchResults } from "./moments";
 import type { Video, VideoPage } from "./videos";
 
 /** A video as the API would return it, with the given fields changed. */
@@ -199,5 +200,21 @@ describe("Library", () => {
       second.resolve(video({ status: "processing" }));
     });
     await waitFor(() => expect(screen.queryByText(/^two.mp4: /)).toBeNull());
+  });
+
+  it("opens the video a search found at the time the words are said, and from the start after Play", async () => {
+    const panel = (shown: Video, _close: () => void, startAt: number | null) => <p>panel of {shown.filename} from {String(startAt)}</p>;
+    const search = vi.fn(async (): Promise<SearchResults> => ({
+      items: [{ video_id: "v1", filename: "beach.mp4", start_seconds: 2.5, end_seconds: 3, text: "Look at the dolphins!" }],
+      total: 1,
+    }));
+    render(<Library list={async () => pageOf(video({}))} renderPanel={panel} search={search} />);
+    expect(await screen.findByText("beach.mp4")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Search what was said"), { target: { value: "dolphins" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open beach.mp4 at 0:02.5" }));
+    expect(screen.getByText("panel of beach.mp4 from 2.5")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Play beach.mp4" }));
+    expect(screen.getByText("panel of beach.mp4 from null")).toBeTruthy();
   });
 });
