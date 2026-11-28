@@ -1,0 +1,20 @@
+import functools
+
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import Engine
+
+from app.config import get_settings
+
+
+@functools.lru_cache
+def get_engine() -> Engine:
+    return create_engine(
+        get_settings().database_url,
+        pool_pre_ping=True,
+        connect_args={"connect_timeout": 3},
+    )
+
+
+def check_database() -> None:
+    with get_engine().connect() as connection:
+        connection.execute(text("SELECT 1"))

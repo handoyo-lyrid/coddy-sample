@@ -44,3 +44,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 002 into the job branch (fast-forward, fdbd2a9). Wrote the spec for task 003 (settings, engine, `database` health check, three tests including the unreachable case). Added its four dependencies to decision 10.
 - Learned: nothing new.
 - Next: dispatch task 003 attempt 1.
+
+## 2026-11-28T02:15Z  S-20261128-0146
+- Did: dispatched task 003 attempt 1 (coder-default, session ses_coddy003databaseaccess, 195 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named. Found one defect: the coder had saved `backend/requirements.in` with a UTF-8 byte-order mark in front of the first line. Fixed by the supervisor (3 bytes removed, S2); regenerating the lock file afterwards gave an identical file. Existing pins unchanged, 8 new pins. Reran the six acceptance commands: all pass (6 tests, health body exact). Also tried the failure path live: with the `db` container stopped, `GET /api/health` from the host returns 503 and `{"status":"degraded","checks":{"database":{"status":"error","detail":"OperationalError"}}}`. Accepted task 003.
+- Learned: the coder edits small text files through PowerShell, which adds a byte-order mark (and once joined lines). Specs from here on say: no byte-order mark, and name it in Constraints. Review checks every changed file for one.
+- Next: merge task 003, try the Alembic files in scratch (Alembic 1.20 is new to the supervisor), write the spec for task 004.
