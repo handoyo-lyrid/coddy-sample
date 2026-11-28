@@ -283,3 +283,47 @@ def make_preview(source: str, info: MediaInfo, output: Path) -> None:
          "-movflags", "+faststart", "-map_metadata", "-1", str(output)],
         ffmpeg_timeout(info),
     )
+
+# The longer side of an exported clip in pixels. Full HD is what phones and messaging apps expect.
+# A smaller original is not enlarged.
+CLIP_LONG_SIDE = 1920
+# An exported clip has a constant frame rate of at most this many frames per second.
+CLIP_MAX_FRAME_RATE = 60.0
+# The frame rate of an exported clip when the original's is not known.
+CLIP_DEFAULT_FRAME_RATE = 30.0
+
+
+def clip_frame_rate(info: MediaInfo) -> float:
+    """Frame rate for a clip, capped at CLIP_MAX_FRAME_RATE.
+
+    Return CLIP_DEFAULT_FRAME_RATE when the original's frame rate is not known.
+    """
+    if info.frame_rate is None:
+        return CLIP_DEFAULT_FRAME_RATE
+    return min(info.frame_rate, CLIP_MAX_FRAME_RATE)
+
+
+def make_clip(
+    source: str, info: MediaInfo, start_seconds: float, length_seconds: float, output: Path
+) -> None:
+    """Write a cut of the video at source to output, an MP4 that plays on phones and in messaging apps.
+
+    The picture and the sound are encoded anew instead of copied, because copying can only cut at
+    key frames, and in phone footage those can be seconds apart. The file carries no metadata of the
+    original, because a phone's file can carry the place where it was recorded and a clip is made to
+    be passed on. A cut that reaches past the end of the video stops at the end.
+
+    Raises TranscodeError when ffmpeg fails or takes too long.
+    """
+    arguments = [
+        # -ss stands in front of -i, so ffmpeg seeks in the input: behind -i it would decode and
+        # throw away everything before the start, which takes minutes in a long video.
+        "-ss", f"{start_seconds:.3f}", "-i", source, "-t", f"{length_seconds:.3f}",
+        "-map", "0:v:0", "-map", "0:a:0?",
+        "-vf", video_filters(info, CLIP_LONG_SIDE) + ",format=yuv420p",
+        "-r", f"{clip_frame_rate(info):.3f}", "-fps_mode", "cfr",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high",
+        "-c:a", "aac", "-b:a", "160k", "-ac", "2",
+        "-movflags", "+faststart", "-map_metadata", "-1", "-map_chapters", "-1", str(output),
+    ]
+    run_ffmpeg(arguments, ffmpeg_timeout(info))
