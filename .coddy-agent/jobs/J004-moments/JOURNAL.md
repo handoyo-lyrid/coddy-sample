@@ -91,3 +91,7 @@
 ## 2026-11-28T17:19Z  S-20261128-1715
 - Did: dispatched task 052 attempt 1 (session ses_coddy052frontendpanelmoments, 63 seconds, exit 0), report DONE. Reviewed: only the two named files, the report and the run log; both byte for byte the reference. Reran: build exit 0, 129 frontend tests passed, type check without errors, `docker compose build frontend` exit 0. Accepted task 052. The moments are now in the page.
 - Next: merge 052; reference and spec for 053 (search in the library).
+
+## 2026-11-28T17:21Z  S-20261128-1715
+- Did: merged task 052 (e02bd25). Search in the library needs seven files (the component, its test, the styles, the library and its test, the panel and its test), so it was split before any spec: 053 the search component, 054 its place in the library and the panel opening at the time found; the page check becomes 055 and the README 056 (17 tasks in the job, one of them dropped, within the directive's 20). Reference of 053 in the scratch copy: 136 frontend tests, type check clean. Spec written from it.
+- Next: dispatch task 053-frontend-search attempt 1.
