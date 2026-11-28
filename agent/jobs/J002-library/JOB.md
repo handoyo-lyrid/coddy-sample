@@ -20,7 +20,9 @@ A person can upload videos of several gigabytes from the browser without the bac
 ## Approach
 Backend first, bottom up, each task testable on its own: media probing with ffmpeg, the data model, the job queue, the upload API, the library API, thumbnail and preview generation, the worker that ties them together, media delivery with range requests, the worker service. Then the frontend: API client and upload logic, then the library page. The supervisor verifies the "Done when" list from a fresh clone before closing the job, and uploads a clip through the running system once.
 
-Decisions: `agent/DECISIONS.md` entries 13 to 18 (and 7 for the queue table).
+Added on 2026-11-28 by S-20261128-0447: the framework moved to version 0.4 while this job was open. Its new ground rule G19 says undocumented code is not finished, and most backend modules written before it have no doc comments. Tasks 024 to 026 add them, without changing behaviour, and a test keeps every backend module documented from then on. The frontend files written in job 1 get their comments in the frontend tasks. The README task (023) runs last, so it describes the finished job. The job now has 17 tasks.
+
+Decisions: `agent/DECISIONS.md` entries 13 to 19 (and 7 for the queue table).
 
 ## Tasks
 
@@ -39,6 +41,10 @@ Decisions: `agent/DECISIONS.md` entries 13 to 18 (and 7 for the queue table).
 | 020 | worker-service: `worker` in Compose | planned |
 | 021 | frontend-api: video client and chunked upload | planned |
 | 022 | frontend-library: library page, upload and player | planned |
-| 023 | readme: bring the README up to date | planned |
+| 024 | docs-core: document config, db, storage, health and main; a test that every backend module is documented | planned |
+| 025 | docs-data: document models, schemas and the job queue | planned |
+| 026 | docs-api: document the upload and library routes, media functions and test helpers | planned |
+| 023 | readme: bring the README up to date (runs last) | planned |
+
 ## Outcome
 Not closed yet.
