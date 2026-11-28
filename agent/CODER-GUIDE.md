@@ -19,6 +19,43 @@ The supervisor maintains this file. The coder never edits it.
 3. Never copy a value from `.env.example` (user names, passwords, keys) into code, tests, documents or your report. Code reads settings through `get_settings()` in `backend/app/config.py`.
 4. Never edit `backend/requirements.txt` or `frontend/package-lock.json` by hand, and never add a dependency the spec does not name.
 
+## Writing a file through the shell
+
+Only when your file editing tool does not work (see "Always" 3). The shell here is Windows PowerShell. Use exactly these patterns: other shell ways of writing a file add a byte-order mark and carriage returns, and that has broken a build here. Give the path relative to the repository root.
+
+To create a file, or replace a whole file:
+
+```powershell
+$path = Join-Path (Get-Location) "relative/path/to/file"
+$text = @'
+first line
+last line
+'@
+[System.IO.File]::WriteAllText($path, ($text -replace "`r", "") + "`n", (New-Object System.Text.UTF8Encoding($false)))
+```
+
+To change part of a file, replace lines you copied exactly from it:
+
+```powershell
+$path = Join-Path (Get-Location) "relative/path/to/file"
+$old = @'
+the exact lines that are in the file now
+'@
+$new = @'
+the lines that replace them
+'@
+$old = $old -replace "`r", ""; $new = $new -replace "`r", ""
+$text = [System.IO.File]::ReadAllText($path)
+if (-not $text.Contains($old)) { throw "old text not found in $path" }
+[System.IO.File]::WriteAllText($path, $text.Replace($old, $new), (New-Object System.Text.UTF8Encoding($false)))
+```
+
+The closing `'@` must be the first thing on its line. After every such write, check the file. This must print `bom=False cr=0`:
+
+```powershell
+$bytes = [System.IO.File]::ReadAllBytes($path); "bom=$($bytes[0] -eq 239) cr=$(@($bytes -eq 13).Count)"
+```
+
 ## Documentation style
 
 How code is documented in this project, with a file to imitate.

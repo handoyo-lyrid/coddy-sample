@@ -53,6 +53,21 @@ services:
       retries: 20
       start_period: 10s
 
+  # Runs the queued background jobs, such as turning an uploaded video into a thumbnail and a preview.
+  # Same image as the backend, different command. It waits for a healthy backend because the backend
+  # applies the database migrations and creates the storage bucket when it starts.
+  # Nothing connects to it, so it publishes no port and has no healthcheck.
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    env_file:
+      - .env.example
+      - path: .env
+        required: false
+    depends_on:
+      backend:
+        condition: service_healthy
+
   frontend:
     build:
       context: ./frontend
