@@ -1,8 +1,8 @@
 # Project directive: Moments
 
-Updated: 2026-11-28 by the owner (three changes written in by the supervisor on the owner's order in conversation: RustFS instead of MinIO, nginx and a headless browser image in the grants)
+Updated: 2026-11-28 by the owner (three changes written in by the supervisor on the owner's order in conversation: RustFS instead of MinIO, nginx and a headless browser image in the grants; folder path changed from `agent` to `.coddy-agent` and job 4's effort setting moved to `settings.json`, by the setup assistant on the owner's order)
 
-What to build in this project, and the rules that apply inside it. It lives in the project repository at `agent\DIRECTIVE.md` and travels with the code. The supervisor reads it when it starts work on this project and rereads it at every checkpoint. Agents never edit this file.
+What to build in this project, and the rules that apply inside it. It lives in the project repository at `.coddy-agent\DIRECTIVE.md` and travels with the code. The supervisor reads it when it starts work on this project and rereads it at every checkpoint. Agents never edit this file.
 
 Nothing about the machine goes here. Which Coddy works on this project, and when, is decided in that Coddy's main directive.
 
@@ -39,7 +39,6 @@ In priority order. One item is one job. The supervisor works on the first item t
 4. **Suggested moments: sound and scenes**
    - Outcome: after upload, a background job analyses each video and proposes candidate moments from scene changes, loudness and laughter or cheering, and speech (transcribed locally, and searchable). Each candidate has a start, an end, a score and a plain-language reason. The timeline shows the candidates; a person can accept, adjust or dismiss each one, and the decision is saved.
    - Done when: analysing a generated fixture with a known loud segment produces a candidate overlapping that segment; dismissing a candidate survives a restart; analysis of one video can fail without blocking the others.
-   - Settings: supervisorEffort: xhigh
 
 5. **Smart ranking with a vision model**
    - Outcome: for each candidate, the app samples a few frames and asks a vision-capable model to describe and rate them, then combines that with the scores from job 4. The description is shown with the candidate. The feature is off unless a model endpoint is configured.
@@ -65,7 +64,7 @@ In priority order. One item is one job. The supervisor works on the first item t
 
 Actions normally reserved for humans (ground rule G11) that agents may take inside this project only.
 
-- Add dependencies a task needs, pinned, each recorded in `agent/DECISIONS.md` with a one-line reason.
+- Add dependencies a task needs, pinned, each recorded in `.coddy-agent/DECISIONS.md` with a one-line reason.
 - Pull public container images for Postgres, RustFS, nginx and language runtimes.
 - Pull a public headless browser image (for example Playwright's) and use it for scripted checks of the app's own pages. It loads the local app and nothing else.
 - Merge accepted task branches into the job's own branch, `job/JNNN-name`.
