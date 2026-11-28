@@ -1,68 +1,62 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import App from "./App";
-import type { StatusRow } from "./health";
 
-const MIXED: StatusRow[] = [
-  { key: "backend", label: "Backend", state: "ok", detail: null },
-  { key: "database", label: "Database", state: "ok", detail: null },
-  { key: "storage", label: "Object storage", state: "error", detail: "EndpointConnectionError" },
-];
+/** A stand-in view that remembers how often its button was pressed. */
+function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <button type="button" onClick={() => setCount(count + 1)}>
+      pressed {count} times
+    </button>
+  );
+}
 
-const UNREACHABLE: StatusRow[] = [
-  { key: "backend", label: "Backend", state: "error", detail: "unreachable" },
-  { key: "database", label: "Database", state: "unknown", detail: null },
-  { key: "storage", label: "Object storage", state: "unknown", detail: null },
-];
+/** Whether the view with this name is hidden. The name is the `data-view` value of its wrapper. */
+function isHidden(container: HTMLElement, name: string): boolean {
+  const wrapper = container.querySelector(`[data-view="${name}"]`);
+  if (wrapper === null) {
+    throw new Error(`no wrapper for the view ${name}`);
+  }
+  return wrapper.hasAttribute("hidden");
+}
 
 describe("App", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("shows the product name and a waiting message before the first result", () => {
-    render(<App load={() => new Promise<StatusRow[]>(() => {})} />);
+  it("shows the product name and the library first", () => {
+    const { container } = render(<App library={<p>library view</p>} status={<p>status view</p>} />);
     expect(screen.getByRole("heading", { name: "Moments" })).toBeTruthy();
-    expect(screen.getByText("Checking...")).toBeTruthy();
+    expect(isHidden(container, "library")).toBe(false);
+    expect(isHidden(container, "status")).toBe(true);
+    expect(screen.getByRole("button", { name: "Library" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "System status" }).getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("shows one row per service with its state", async () => {
-    render(<App load={async () => MIXED} />);
-    expect(await screen.findByText("Object storage")).toBeTruthy();
-    expect(screen.getByText("Backend")).toBeTruthy();
-    expect(screen.getByText("Database")).toBeTruthy();
-    expect(screen.getAllByText("OK")).toHaveLength(2);
-    expect(screen.getByText("Error (EndpointConnectionError)")).toBeTruthy();
-    expect(screen.queryByText("Checking...")).toBeNull();
+  it("puts each view inside its own wrapper", () => {
+    const { container } = render(<App library={<p>library view</p>} status={<p>status view</p>} />);
+    expect(container.querySelector('[data-view="library"]')?.textContent).toBe("library view");
+    expect(container.querySelector('[data-view="status"]')?.textContent).toBe("status view");
   });
 
-  it("shows unknown for services it cannot ask about", async () => {
-    render(<App load={async () => UNREACHABLE} />);
-    expect(await screen.findByText("Error (unreachable)")).toBeTruthy();
-    expect(screen.getAllByText("Unknown")).toHaveLength(2);
+  it("switches to the status view and back", () => {
+    const { container } = render(<App library={<p>library view</p>} status={<p>status view</p>} />);
+    fireEvent.click(screen.getByRole("button", { name: "System status" }));
+    expect(isHidden(container, "library")).toBe(true);
+    expect(isHidden(container, "status")).toBe(false);
+    expect(screen.getByRole("button", { name: "System status" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Library" }).getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    expect(isHidden(container, "library")).toBe(false);
+    expect(isHidden(container, "status")).toBe(true);
   });
 
-  it("loads again when the button is pressed", async () => {
-    const load = vi.fn(async () => MIXED);
-    render(<App load={load} />);
-    await screen.findByText("Backend");
-    expect(load).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Check again" }));
-    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
-  });
-
-  it("loads again every 10 seconds", async () => {
-    vi.useFakeTimers();
-    const load = vi.fn(async () => MIXED);
-    render(<App load={load} />);
-    expect(load).toHaveBeenCalledTimes(1);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10000);
-    });
-    expect(load).toHaveBeenCalledTimes(2);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10000);
-    });
-    expect(load).toHaveBeenCalledTimes(3);
+  it("keeps the library as it was while the status view is shown", () => {
+    render(<App library={<Counter />} status={<p>status view</p>} />);
+    fireEvent.click(screen.getByText("pressed 0 times"));
+    expect(screen.getByText("pressed 1 times")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "System status" }));
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    expect(screen.getByText("pressed 1 times")).toBeTruthy();
   });
 });
