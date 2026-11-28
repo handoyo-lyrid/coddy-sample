@@ -9,3 +9,7 @@
 ### Framework feedback
 - The owner's order named a model that no profile in `machine.json` has (`supervisor-default` is `claude-fable-5-2`). `SETTINGS.md` says a human speaking directly outranks every level and G18 says use only profiles; the session follows the human and records the model under the profile name it was launched with. A line in `SETTINGS.md` on how to record a human's direct model override would remove the doubt.
 - Writing files from the supervisor's Bash tool with a quoted heredoc failed once on a long text with backticks and quotes ("unexpected EOF while looking for matching"); nothing was written. The file tool is the safer way for long records.
+
+## 2026-11-28T15:45Z  S-20261128-1457
+- Did: reference version of task 040 in the scratch clone (Compose project `momentsref`, ports 18000 and 18080): migration 0004, models `Moment` and `TranscriptSegment`, the three video columns, the cleanup, 20 new tests. The comparison of models and database passes with the generated `tsvector` column and the GIN index; full backend suite 232 passed in 162 seconds. Wrote the spec for task 040 with every file given complete (filled from the reference copy by a scratch helper).
+- Next: dispatch task 040-moments-model attempt 1.
