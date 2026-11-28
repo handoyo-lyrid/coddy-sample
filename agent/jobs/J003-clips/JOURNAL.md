@@ -56,3 +56,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 033 attempt 1 (coder-default, session ses_coddy033clipfile, 192 seconds, exit 0). Report: DONE. Reviewed: only `clips.py`, the new test file and the report changed; the test file is identical to the supervisor's copy (the coder noticed that its first write had doubled the backslashes of the escapes and corrected it); in `clips.py` one import line was replaced and the rest is additions: the two constants with comments, the two name helpers following the spec's steps, and the route, which adds the `Content-Disposition` header only for a download. ASCII only. Reran: build exit 0, full suite 212 passed in 183 seconds. Accepted task 033. The backend of the job is complete.
 - Learned: five backend tasks, five first-attempt accepts, 1,093 seconds of coder time. Backslash escapes in a file given complete are a trap for a coder that writes through shell here-strings; this one checked its own result.
 - Next: merge 033. Then task 034, the frontend client for the clips API.
+
+## 2026-11-28T07:40Z  S-20261128-0643
+- Did: merged task 033 into the job branch (482c4c0). Wrote a reference `clips.ts` (clip types, `listClips` for one video, `createClip`, the download address, a position formatter in tenths of a second) and 16 tests in the scratch copy: 69 frontend tests pass and the type check is clean. The error helper of `videos.ts` is exported so both clients share it. Wrote the spec for task 034.
+- Learned: nothing new; the pattern of task 021 is reused.
+- Next: dispatch task 034-frontend-clips-api attempt 1.
