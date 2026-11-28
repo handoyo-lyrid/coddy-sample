@@ -95,3 +95,10 @@ Backend:
 - **Decision:** the bucket is created in the application's startup code. If the store cannot be reached then, the exception is not caught and the backend does not start. Once running, a store that goes away is reported by `GET /api/health` as a `storage` error with HTTP 503; the backend keeps running.
 - **Why:** Compose starts the backend only after the store is healthy, so a failure at startup means something is really wrong, and a container that refuses to start is easier to notice than a backend that runs without its bucket.
 - **Alternatives:** log and continue (leaves a backend that needs a manual restart to get its bucket); create the bucket from the health check (a GET request with a side effect).
+
+Frontend (all task 006, exact versions in `frontend/package.json`):
+- `react`, `react-dom`: the UI library the owner chose.
+- `vite`, `@vitejs/plugin-react`: development server and production build.
+- `typescript`, `@types/react`, `@types/react-dom`: the language the owner chose, and React's types.
+- `vitest`, `jsdom`: the test runner and the browser-like environment it runs components in.
+- `@testing-library/react`, `@testing-library/dom`: render components in tests and query them the way a person sees them.
