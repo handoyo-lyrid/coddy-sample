@@ -54,3 +54,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 003 into the job branch (fast-forward, d0ef753). Tried the planned Alembic files in scratch, mounted into the backend image against the real `db` service: upgrade, `alembic revision` from the template, and downgrade all work; the `jobs` table has the 12 columns, the index and the check constraint of decision 7; an insert with only `kind` gets the defaults; an unknown status raises IntegrityError. Left the database at base and the stack down. Wrote the spec for task 004.
 - Learned: Alembic 1.20 wants `path_separator = os` beside `prepend_sys_path` in `alembic.ini`. `prepend_sys_path = .` is needed for `env.py` to import `app`.
 - Next: dispatch task 004 attempt 1.
+
+## 2026-11-28T02:20Z  S-20261128-0146
+- Did: dispatched task 004 attempt 1 (coder-default, session ses_coddy004migrations, 91 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named; the three exact-content files are byte-identical to the versions tried in scratch; no byte-order marks; the migration matches decision 7; the Dockerfile changed in its `CMD` line only. Reran the eight acceptance commands: all pass (11 tests; downgrade leaves only `alembic_version`; after `up --wait` the version is 0001, so the container applied the migration at start; `jobs` is empty; health body exact). Process 1 in the backend container is uvicorn, so `exec` works and stop signals reach it. Accepted task 004.
+- Learned: telling the coder to use its file tool and naming "no byte-order mark" in the spec was enough; no marks this time.
+- Next: merge task 004, check the boto3 error class for an unreachable endpoint in scratch, write the spec for task 005 (storage).
