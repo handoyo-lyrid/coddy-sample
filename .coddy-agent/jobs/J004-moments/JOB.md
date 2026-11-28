@@ -40,7 +40,7 @@ Decisions: `.coddy-agent/DECISIONS.md` entries 28 to 33. The queue, the worker, 
 | 048 | search-api: search the transcripts | accepted |
 | 049 | frontend-moments-api: client for moments and search | accepted |
 | 050 | frontend-moment-row: one candidate with play, adjust, dismiss, restore and accept | accepted |
-| 051 | frontend-moment-list: the candidates and their bar on the timeline | planned |
+| 051 | frontend-moment-list: the candidates and their bar on the timeline | accepted |
 | 052 | frontend-panel-moments: the candidates in the video panel (split from 051 before any dispatch) | planned |
 | 053 | frontend-search: search in the library | planned |
 | 054 | page-check: moments in a real browser | planned |

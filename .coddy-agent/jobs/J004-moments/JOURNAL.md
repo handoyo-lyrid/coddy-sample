@@ -83,3 +83,7 @@
 ## 2026-11-28T17:15Z  S-20261128-1715
 - Did: session start after the rollover: no `STOP`; reread from disk the main directive and the project directive (both unchanged, `Updated` 2026-11-28), `settings.json` (unchanged), the status file, the job file, the next-step note, the coder guide and the coaching notes; framework still 0.6 (efab7d0), skills current; tree clean on `job/J004-moments` at bf49fe6, no lock. The context could not be compacted on request, so this session still remembers the last one; what it does next is what the next-step note says.
 - Next: dispatch task 051-frontend-moment-list attempt 1.
+
+## 2026-11-28T17:18Z  S-20261128-1715
+- Did: dispatched task 051 attempt 1 (session ses_coddy051frontendmomentlist, 101 seconds, exit 0), report DONE. Reviewed: only the three named files, the report and the run log; the test file and the stylesheet equal the reference; `MomentList.tsx` has the given props and markup, its own comment wording, and the same behaviour. Reran: build exit 0, 126 frontend tests passed, type check without errors, the style block found once. Accepted task 051.
+- Next: merge 051; dispatch 052 (the panel).

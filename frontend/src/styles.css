@@ -328,3 +328,49 @@ nav button[aria-pressed="true"] {
 .moment-error {
   color: #cf222e;
 }
+
+/* Candidate moments of a video (MomentList.tsx) */
+
+.moment-list {
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.moment-list h4 {
+  margin: 0.5rem 0;
+}
+
+.moment-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The bar stands for the whole video; each coloured mark is a moment, and pressing it plays the moment. */
+.moment-bar {
+  position: relative;
+  height: 0.8rem;
+  margin: 0.5rem 0;
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+/* Two classes, so that this wins over the margin of ".player button". */
+.moment-bar .moment-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.4rem;
+  background: #bf8700;
+  cursor: pointer;
+}
+
+/* An accepted moment keeps its place on the bar, in the colour of a clip. */
+.moment-bar .moment-mark[data-state="accepted"] {
+  background: #1a7f37;
+}
