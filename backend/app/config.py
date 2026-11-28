@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     s3_endpoint_url: str = "http://storage:9000"
     s3_bucket: str = "moments"
     s3_region: str = "us-east-1"
+    upload_part_size_bytes: int = 16 * 1024 * 1024
 
     @property
     def database_url(self) -> URL:

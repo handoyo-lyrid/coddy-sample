@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app import health
 from app.storage import ensure_bucket
+from app.videos import router as videos_router
 
 
 @asynccontextmanager
@@ -15,6 +16,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Moments", lifespan=lifespan)
+app.include_router(videos_router)
 
 
 @app.get("/api/health")
