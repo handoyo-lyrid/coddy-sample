@@ -1,27 +1,25 @@
-Written: 2026-11-28T17:34Z by S-20261128-1715
-Working tree: branch task/056-readme from job/J004-moments (055 merged, 2a0f8af); spec 056 committed. A coder run of 056 may be in progress (see `.coddy-agent/run.lock`).
+Written: 2026-11-28T17:53Z by S-20261128-1715
+Working tree: branch job/J004-moments, clean, at the commit "J004: job closed". All 16 tasks (040, 041, 043 to 056) are accepted and merged into it. `main` is at 7f60643 (jobs 1 to 3). No coder running, no `.coddy-agent/run.lock`. Nothing is pushed. No scratch copy is running.
 Main directive seen: 2026-11-28 (lists Moments; says stop and ask after 1 job)
 Project directive seen: 2026-11-28
-Supervisor: the owner set Opus 5.5 (`claude-opus-5-5`) at effort high for this job, in conversation, under the profile name `supervisor-default` (see `JOB.md`, Settings).
 
 ## Do next
-1. Review task 056 (attempt 1), the README; compare it with `README.md` in the scratch copy `ref` of S-20261128-1457. Then the project facts in `AGENTS.md` and the scorecard row in `.coddy-agent/COACHING.md`.
-2. Close the job: verify "Done when" from a fresh clone under another Compose project name (tests, page check, and a restart of backend and worker of that copy with a dismissed moment read back). Do not rebuild the owner's copy without asking; when asked, tell them the first build downloads the speech model (about 145 MB) and the image grows to 1.8 GB, and that their two videos can be analysed with "Find moments".
+1. Nothing until the owner has reviewed branch `job/J004-moments`. Job J004 is DONE (see "Outcome" in `JOB.md`). Both directives say to stop and ask after each job; merging into `main` and pushing are not granted.
+2. If the owner asks for it: rebuild their running copy from this branch with `docker compose up -d --build --wait` in the project folder. It restarts their backend and worker, applies migration 0004, and the first build downloads the speech model (about 145 MB). Their videos stay; each gets a "Find moments" button.
+3. When the owner says to go on: job 5, "Smart ranking with a vision model". Its work queue item says: before starting, stop and ask the owner for the model endpoint and for confirmation that frames may be sent to it. Do that first. Check `settings.json` for job 5's settings.
+4. Things job 5 can build on: `backend/app/moments.py` (the candidates and their score), `Moment.signals` (the events behind each candidate), `processing.analyse_video` (where a re-ranking step would go), the moment list in the page.
 
 ## How the work is done here
-- See the same section in `.coddy-agent/jobs/J002-library/NEXT.md` and `.coddy-agent/jobs/J003-clips/NEXT.md`: no dispatcher; the supervisor runs the coder in the foreground with a 9 minute limit; a scratch copy always gets its own `-p`; the coder's acceptance commands are the build and its own test files, and the supervisor runs the full suite; no `docker compose up` on the owner's copy; every number in a record comes from a command, the time included (`date -u`).
-- Start the coder with standard input closed: `opencode run ... < /dev/null`. Without it the CLI waited for input, printed nothing and never created its session (041 and 043).
-- The backend suite takes about seven minutes now (332 tests; speech tests load the model). Run it in the background while writing the next spec.
-- Scratch helpers of S-20261128-1457 (all in its scratch folder): `fill.py` fills a spec template's `{{file:path}}` from the reference copy; `dispatch.sh <task> <attempt>` takes the lock, runs the coder, logs the run and removes the lock.
-- Long texts with quotes and backticks are written with the file tool, not a shell heredoc (the heredoc failed twice in this session).
+- See the same section in the `NEXT.md` of jobs 2 and 3, plus: start the coder with standard input closed (`< /dev/null`); every time in a record comes from `date -u`; the backend suite takes five to seven minutes, so run it in the background while writing the next spec; long records are written with the file tool, not a shell heredoc.
 
 ## Tried and ruled out
 - Everything listed in the `NEXT.md` of jobs 1 to 3 still holds.
-- faster-whisper's own file decoding with PyAV 19 (TypeError on `metadata_errors`): arrays are passed instead and `av<19` is pinned.
+- faster-whisper's own file reading with PyAV 19 (arrays are passed; `av<19` pinned).
 - The `small` Whisper model as default: about real time on this machine.
-- A spectral flatness threshold of 0.1 for crowd noise with random noise in the fixture: one window measured 0.099. Fixture seeded, threshold 0.05.
-- One frontend task for the list and the panel together: five files, too much for one nine-minute run; split into 051 and 052.
-- `.moment-mark` alone as a selector: `.player button` outranks it; the rules use `.moment-bar .moment-mark`.
+- A flatness threshold of 0.1 for crowd noise: too close to pink noise; 0.05, with a seeded fixture.
+- `.moment-mark` as a single-class selector: `.player button` outranks it.
 
 ## Open questions for a human
-- none
+- Review of branch `job/J004-moments`.
+- Whether to rebuild the running copy from it now.
+- For job 5: the model endpoint, and whether frames may be sent to it.

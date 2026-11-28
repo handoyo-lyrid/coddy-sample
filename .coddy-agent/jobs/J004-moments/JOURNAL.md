@@ -128,3 +128,14 @@
 ## 2026-11-28T17:37Z  S-20261128-1715
 - Did: merged task 056 (7e13d18). Brought the project facts in `AGENTS.md` up to date (what the app does after job 4, faster-whisper and its model in the image, the test counts and times, the new modules, 33 decisions). Added the job's row and notes to the scorecard in `.coddy-agent/COACHING.md`; the figures come from `.coddy-agent/runs.jsonl` (16 working runs, 2,306 seconds; two hung dispatches, 1,080 seconds) and the reports (eight runs wrote through the shell). A first draft of the notes said "eleven" and "four" from memory; corrected from the files before committing.
 - Next: the final check from a fresh clone.
+
+## 2026-11-28T17:53Z  S-20261128-1715
+- Did: verified the job from a fresh clone of the branch (1bb3c36): all four images built without cache in six minutes under the Compose project `momentsverify` (ports 18000 and 18080); `up -d --wait` exit 0, five services, health 200 through both ports; by request in that copy the generated moments video was processed and analysed in 18 seconds, its second moment dismissed, backend and worker restarted with `docker compose restart`, and the dismissal read back after the restart; the search found "dolphins" at 2.8 seconds; `pytest -q` 332 passed in 282 seconds; frontend 139 passed; type check exit 0; page check from the clone `PAGE CHECK PASSED`. Removed the verify copy, the page check's copy and the reference copy with their volumes and images; the owner's five services untouched. Closed the job: `Status: DONE` and the outcome in `JOB.md`. Added two lessons about the coder to the machine's lessons file (standard input; size per run).
+- Learned: job 4 took 16 tasks and 16 working coder runs (2,306 seconds), every task accepted on its first attempt, in two sessions (one rollover). The analysis works end to end on generated footage; on real footage it has not been seen yet.
+- Next: the owner reviews branch `job/J004-moments`. Job 5 starts only when the owner says so, and begins by asking for the model endpoint.
+
+### Framework feedback
+- The rollover in place gave a new session ID and a reread from disk, but not a fresh context (the tool cannot compact on request), as noted in job 3. The launcher would give one.
+- Twice the coder tool's client hung before starting because its standard input was left open by the supervisor's shell. The `coddy-opencode` skill's coder run command could add `< /dev/null` (or its PowerShell equivalent) to the command line it gives.
+- The checkpoint skill could say that every time in a record is read from a clock; this session wrote estimated times into seven headings before noticing, and corrected them in the journal.
+- A split decided before dispatch changes the task numbers of the rest of the job; the framework does not say whether a split task keeps its ID with a letter or takes the next free number. This job took the next free numbers and recorded each split in `JOB.md`.
