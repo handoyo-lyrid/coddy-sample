@@ -31,7 +31,7 @@ Decisions: `agent/DECISIONS.md` entries 23 to 26. The queue, the worker, the med
 | 032 | clip-export: the export job and its end-to-end test | accepted |
 | 033 | clip-file: serve and download an exported clip | accepted |
 | 034 | frontend-clips-api: client for the clips API | accepted |
-| 035 | frontend-clip-editor: mark start and end, name, export | planned |
+| 035 | frontend-clip-editor: mark start and end, name, export | accepted |
 | 036 | frontend-clip-list: a video's clips with state and download, in the player panel | planned |
 | 037 | page-check: a headless browser walks through upload, play and cut | planned |
 | 038 | readme: bring the README up to date | planned |
