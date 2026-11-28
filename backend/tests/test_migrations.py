@@ -1,3 +1,5 @@
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 import pytest
 import sqlalchemy
 from sqlalchemy.exc import IntegrityError
@@ -8,7 +10,7 @@ from app.db import get_engine
 def test_database_is_at_head() -> None:
     with get_engine().connect() as connection:
         value = connection.execute(sqlalchemy.text("SELECT version_num FROM alembic_version")).scalar_one()
-    assert value == "0001"
+    assert value == ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
 
 
 def test_jobs_table_has_expected_columns() -> None:
