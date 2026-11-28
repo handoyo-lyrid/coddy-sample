@@ -1,4 +1,4 @@
-"""Job handlers that turn an uploaded video into a library entry."""
+"""Job handlers: turn an uploaded video into a library entry, and export a clip a person asked for."""
 
 import tempfile
 import uuid
@@ -9,12 +9,13 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.media import make_preview, make_thumbnail, probe
-from app.models import Video
+from app.media import make_clip, make_preview, make_thumbnail, probe
+from app.models import Clip, Video
 from app.storage import get_s3_client
 
 PRESIGN_SECONDS = 6 * 3600
 MAX_VIDEO_ERROR_LENGTH = 500
+MAX_CLIP_ERROR_LENGTH = 500
 
 
 def original_url(video: Video) -> str:
@@ -81,9 +82,55 @@ def process_video_failed(session: Session, payload: dict[str, Any], message: str
     session.commit()
 
 
+def export_clip(session: Session, payload: dict[str, Any]) -> None:
+    """Export the clip named in the payload from the video's original and mark it ready.
+
+    The original is read through a presigned URL and never changed; the clip is a new object in the
+    storage. The exported file is probed before it is stored, so the length, the picture size and
+    the size in bytes saved on the clip are those of the file a person will download. A job for a
+    clip that no longer exists does nothing. It raises whatever the media calls raise, and the
+    worker decides what that means.
+    """
+    clip = session.get(Clip, uuid.UUID(payload["clip_id"]))
+    if clip is None:
+        return
+    video = session.get(Video, clip.video_id)
+    source = original_url(video)
+    info = probe(source)
+    key = f"clips/{clip.id}.mp4"
+    with tempfile.TemporaryDirectory() as folder:
+        output = Path(folder) / "clip.mp4"
+        make_clip(source, info, clip.start_seconds, clip.end_seconds - clip.start_seconds, output)
+        exported = probe(str(output))
+        size_bytes = output.stat().st_size
+        get_s3_client().upload_file(
+            str(output), get_settings().s3_bucket, key, ExtraArgs={"ContentType": "video/mp4"}
+        )
+    clip.export_key = key
+    clip.duration_seconds = exported.duration_seconds
+    clip.width = exported.width
+    clip.height = exported.height
+    clip.size_bytes = size_bytes
+    clip.status = "ready"
+    clip.error = None
+    session.commit()
+
+
+def export_clip_failed(session: Session, payload: dict[str, Any], message: str) -> None:
+    """Mark the clip failed, keeping only the first MAX_CLIP_ERROR_LENGTH characters of the reason."""
+    clip = session.get(Clip, uuid.UUID(payload["clip_id"]))
+    if clip is None:
+        return
+    clip.status = "failed"
+    clip.error = message[:MAX_CLIP_ERROR_LENGTH]
+    session.commit()
+
+
 HANDLERS: dict[str, Callable[[Session, dict[str, Any]], None]] = {
     "process_video": process_video,
+    "export_clip": export_clip,
 }
 FAILURE_HANDLERS: dict[str, Callable[[Session, dict[str, Any], str], None]] = {
     "process_video": process_video_failed,
+    "export_clip": export_clip_failed,
 }
