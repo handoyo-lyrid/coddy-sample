@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import VideoPanel from "./VideoPanel";
 import type { Clip, ClipPage, NewClip } from "./clips";
+import type { AcceptedMoment, Moment, VideoMoments } from "./moments";
 import type { Video } from "./videos";
 
 /** A ready video of 30 seconds. */
@@ -36,7 +37,24 @@ function made(asked: NewClip): Clip {
   };
 }
 
-/** A stand-in for the clips API that remembers the clips it was asked to make. */
+/** The one moment the fake moments API knows: 0:12 to 0:18, suggested. */
+const MOMENT: Moment = {
+  id: "m1",
+  video_id: "v1",
+  rank: 1,
+  score: 0.9,
+  reason: "Loud: 30 dB louder than the rest of the video.",
+  signals: [],
+  suggested_start_seconds: 12,
+  suggested_end_seconds: 18,
+  start_seconds: 12,
+  end_seconds: 18,
+  status: "suggested",
+  clip_id: null,
+  updated_at: "2026-11-28T10:00:00Z",
+};
+
+/** A stand-in for the clips and moments API that remembers the clips it was asked to make. */
 function fakeApi() {
   const clips: Clip[] = [];
   const createClip = vi.fn(async (asked: NewClip) => {
@@ -45,12 +63,31 @@ function fakeApi() {
     return clip;
   });
   const listClips = vi.fn(async (): Promise<ClipPage> => ({ items: [...clips], total: clips.length }));
-  return { createClip, listClips };
+  const listMoments = vi.fn(async (): Promise<VideoMoments> => ({ analysis_status: "done", analysis_error: null, items: [MOMENT] }));
+  const startAnalysis = vi.fn(async () => {});
+  const updateMoment = vi.fn(async (): Promise<Moment> => MOMENT);
+  const acceptMoment = vi.fn(async (_id: string, name: string, start: number, end: number): Promise<AcceptedMoment> => {
+    const clip = made({ video_id: "v1", name, start_seconds: start, end_seconds: end });
+    clips.unshift(clip);
+    return { moment: { ...MOMENT, status: "accepted", clip_id: clip.id }, clip };
+  });
+  return { createClip, listClips, listMoments, startAnalysis, updateMoment, acceptMoment };
 }
 
 function renderPanel(api = fakeApi()) {
   const onClose = vi.fn();
-  const view = render(<VideoPanel video={VIDEO} onClose={onClose} createClip={api.createClip} listClips={api.listClips} />);
+  const view = render(
+    <VideoPanel
+      video={VIDEO}
+      onClose={onClose}
+      createClip={api.createClip}
+      listClips={api.listClips}
+      listMoments={api.listMoments}
+      startAnalysis={api.startAnalysis}
+      updateMoment={api.updateMoment}
+      acceptMoment={api.acceptMoment}
+    />,
+  );
   return { ...view, ...api, onClose };
 }
 
@@ -99,5 +136,41 @@ describe("VideoPanel", () => {
     expect(createClip).toHaveBeenCalledWith({ video_id: "v1", name: "First steps", start_seconds: 0, end_seconds: 30 });
     await waitFor(() => expect(listClips).toHaveBeenCalledTimes(2));
     expect(screen.queryByText("No clips yet.")).toBeNull();
+  });
+
+  it("shows the moments of this video between the player and the editor", async () => {
+    const { container, listMoments } = renderPanel();
+    expect(await screen.findByText("#1 0:12.0 to 0:18.0")).toBeTruthy();
+    expect(listMoments).toHaveBeenCalledWith("v1");
+    const headings = [...container.querySelectorAll("h4")].map((heading) => heading.textContent);
+    expect(headings).toEqual(["Suggested moments", "New clip", "Clips of this video"]);
+  });
+
+  it("plays a moment in the player from its start", async () => {
+    const { container } = renderPanel();
+    const player = container.querySelector("video") as HTMLVideoElement;
+    let position = 0;
+    Object.defineProperty(player, "currentTime", {
+      configurable: true,
+      get: () => position,
+      set: (value: number) => {
+        position = value;
+      },
+    });
+    const play = vi.fn(async () => {});
+    player.play = play;
+    fireEvent.click(await screen.findByRole("button", { name: "Play moment 1" }));
+    expect(position).toBe(12);
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads the clips again after a moment was accepted, so its clip shows up", async () => {
+    const { acceptMoment, listClips } = renderPanel();
+    await screen.findByText("No clips yet.");
+    fireEvent.change(await screen.findByLabelText("Clip name"), { target: { value: "Cheering" } });
+    fireEvent.click(screen.getByRole("button", { name: "Accept and export" }));
+    expect(await screen.findByRole("link", { name: "Download Cheering" })).toBeTruthy();
+    expect(acceptMoment).toHaveBeenCalledWith("m1", "Cheering", 12, 18);
+    await waitFor(() => expect(listClips).toHaveBeenCalledTimes(2));
   });
 });
