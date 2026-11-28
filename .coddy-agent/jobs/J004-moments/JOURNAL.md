@@ -65,3 +65,7 @@
 ## 2026-11-28T17:07Z  S-20261128-1457
 - Did: dispatched task 048 attempt 1 (session ses_coddy048searchapi, 113 seconds, exit 0), report DONE. Reviewed: only the four named files, the report and the run log; `schemas.py`, `main.py` and the test file equal the reference; `search.py` follows the spec (its own docstring wording, rows fetched before the list is built). Reran: build exit 0, 36 passed. Accepted task 048; the full backend suite runs in the background on the job branch while task 049 (frontend only) runs, and its result goes in the next entry. The backend of the job is complete.
 - Next: merge 048; dispatch 049.
+
+## 2026-11-28T17:09Z  S-20261128-1457
+- Did: dispatched task 049 attempt 1 (session ses_coddy049frontendmomentsapi, 81 seconds, exit 0), report DONE. Reviewed: only the two named files, the report and the run log; both are byte for byte the reference. Reran: build exit 0, 104 frontend tests passed, type check exit 0. Accepted task 049.
+- Next: merge 049; dispatch 050 (`MomentRow`).

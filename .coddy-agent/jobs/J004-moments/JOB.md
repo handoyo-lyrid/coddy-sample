@@ -38,7 +38,7 @@ Decisions: `.coddy-agent/DECISIONS.md` entries 28 to 33. The queue, the worker, 
 | 046 | analyse-job: the analysis job, queued after processing | accepted |
 | 047 | moments-api: list, adjust, dismiss and accept moments; start an analysis | accepted |
 | 048 | search-api: search the transcripts | accepted |
-| 049 | frontend-moments-api: client for moments and search | planned |
+| 049 | frontend-moments-api: client for moments and search | accepted |
 | 050 | frontend-moment-list: candidates with accept, adjust and dismiss | planned |
 | 051 | frontend-panel-moments: the timeline and the list in the video panel | planned |
 | 052 | frontend-search: search in the library | planned |
