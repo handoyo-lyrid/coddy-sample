@@ -66,3 +66,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 034 attempt 1 (coder-default, session ses_coddy034frontendclipsapi, 169 seconds, exit 0). Report: DONE, written through the guide's shell patterns. Reviewed: `clips.ts`, `clips.test.ts` and the report are new and `videos.ts` changed by the one word; the test file is identical to the supervisor's copy; `clips.ts` has the nine exports, the two calls as specified, the position formatter doing its arithmetic in tenths, and a comment on everything exported. Reran: test image built, 69 passed, type check exit 0. Accepted task 034.
 - Learned: nothing new.
 - Next: merge 034. Then task 035, the clip editor component: reference in the scratch copy first.
+
+## 2026-11-28T07:45Z  S-20261128-0643
+- Did: merged task 034 into the job branch (9ef9ee5). Wrote a reference `ClipEditor.tsx` and ten tests in the scratch copy: 79 frontend tests pass and the type check is clean. The editor gets the player's position through a function, so it is tested without a video element: marks from the player rounded to tenths and kept inside the video, marks typed into the number fields, the bar's geometry, the hint and the disabled button for a missing name and for a clip under half a second, sending with the trimmed name, no double sending, and a refused export shown in words. Wrote the spec for task 035 with the test file and the style block given complete.
+- Learned: the bar needs an inline style for its two changing values; the spec allows exactly that one.
+- Next: dispatch task 035-frontend-clip-editor attempt 1.
