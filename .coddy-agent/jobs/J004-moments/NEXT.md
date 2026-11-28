@@ -1,11 +1,11 @@
-Written: 2026-11-28T17:56Z by S-20261128-1457
-Working tree: branch task/045-moment-candidates from job/J004-moments (044 merged); spec 045 committed. A coder run of 045 may be in progress (see `.coddy-agent/run.lock`).
+Written: 2026-11-28T18:35Z by S-20261128-1457
+Working tree: branch task/046-analyse-job from job/J004-moments (045 merged, e838c90); spec 046 committed. A coder run of 046 may be in progress (see `.coddy-agent/run.lock`).
 Main directive seen: 2026-11-28 (lists Moments; says stop and ask after 1 job)
 Project directive seen: 2026-11-28
 
 ## Do next
-1. Review task 045 (attempt 1), then run the full backend suite with the skill `coddy-review` once the run has ended; the reference copy is in the session scratch folder `ref` (Compose project `momentsref`).
-2. Then the tasks after 045 in `JOB.md`, in order. Each design question is settled in decisions 28 to 33; the facts measured in scratch are in the journal's first entry.
+1. Review task 046 (attempt 1), then run the full backend suite with the skill `coddy-review` once the run has ended; the reference copy is in the session scratch folder `ref` (Compose project `momentsref`).
+2. Then the tasks after 046 in `JOB.md`, in order. Each design question is settled in decisions 28 to 33; the facts measured in scratch are in the journal's first entry.
 
 ## How the work is done here
 - See the same section in `.coddy-agent/jobs/J002-library/NEXT.md` and `.coddy-agent/jobs/J003-clips/NEXT.md`: no dispatcher, the supervisor runs the coder in the foreground with a 9 minute limit; a scratch copy always gets its own `-p`; the coder's acceptance commands are the build and its own test files, and the supervisor runs the full suite; no `docker compose up` on the owner's copy; every number in a record comes from a command.

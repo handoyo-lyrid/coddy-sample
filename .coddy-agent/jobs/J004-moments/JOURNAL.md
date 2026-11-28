@@ -44,3 +44,8 @@
 ## 2026-11-28T18:05Z  S-20261128-1457
 - Did: dispatched task 045 attempt 1 (session ses_coddy045momentcandidates, 131 seconds, exit 0), report DONE; the coder appended through the shell because its editing tool did not respond. Reviewed: only additions at the end of `moments.py`, the test file (equal to the reference), the report and the run log; the six functions follow the spec step by step, docstrings true. Reran: build exit 0, 52 passed; full backend suite 286 passed in 263 seconds. Accepted task 045.
 - Next: merge 045; reference and spec for task 046, the analysis job.
+
+## 2026-11-28T18:35Z  S-20261128-1457
+- Did: merged task 045 into the job branch (e838c90). Reference of task 046 in the scratch copy: `analyse_video` and its failure handler in `processing.py`, queued by `process_video` in the same transaction; two existing tests adapted (the job list after processing; the export tests' helper removes the queued analysis); seven new tests, among them the job's "Done when" for the known loud segment and for one failure not blocking another video. 41 passed at the first run. On the generated fixture the analysis proposes three candidates: 1.8 to 7.0 (speech, also loud against the quiet tone), 9.0 to 17.0 (the loud tone with the cut at 10), 19.0 to 25.0 (loud, crowd-like, the cut at 20); all three score 1.0 because a loud run of 20 dB or more above the median has full strength.
+- Learned: the loud strength saturates on generated sound; on real footage the spread will be smaller. Worth looking at with the owner's videos at the end of the job.
+- Next: dispatch task 046-analyse-job attempt 1.
