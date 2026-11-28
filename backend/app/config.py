@@ -12,7 +12,9 @@ class Settings(BaseSettings):
     (`POSTGRES_USER` fills `postgres_user`). Fields without a default must be set, and Docker
     Compose sets them from `.env.example` and `.env`. Other environment variables in the
     container are ignored. `upload_part_size_bytes` is the size of one part of an upload
-    (16 MiB); every part except the last has exactly this size.
+    (16 MiB); every part except the last has exactly this size. `transcribe_model_dir` is the
+    folder of the speech model, which the backend image carries, and `transcribe_threads` the
+    number of CPU threads the model may use.
     """
     model_config = SettingsConfigDict(extra="ignore")
 
@@ -27,6 +29,8 @@ class Settings(BaseSettings):
     s3_bucket: str = "moments"
     s3_region: str = "us-east-1"
     upload_part_size_bytes: int = 16 * 1024 * 1024
+    transcribe_model_dir: str = "/opt/whisper/base"
+    transcribe_threads: int = 4
 
     @property
     def database_url(self) -> URL:

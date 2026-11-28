@@ -8,3 +8,6 @@ alembic
 pydantic-settings
 boto3
 numpy
+faster-whisper
+# PyAV 19 breaks faster-whisper's own file reading; the app passes arrays, and this keeps the trap shut.
+av<19
