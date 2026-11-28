@@ -60,3 +60,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 014 attempt 1 (coder-default, session ses_coddy014uploadparts, 199 seconds, exit 0). Report: DONE. Reviewed the whole diff: only `videos.py`, the test file and the report changed; the test file is identical to the spec; in `videos.py` only import lines changed above the new code, and the helpers and `create_video` are untouched. The three routes follow the spec step by step: `Content-Length` checked before the body is read, store and database work in `run_in_threadpool`, the job queued in the same commit as the status change, `NoSuchUpload` ignored on cancel. No byte-order marks. Reran the three acceptance commands: build exit 0, 61 passed, `videos` and `jobs` empty afterwards. Accepted task 014.
 - Learned: the coder reported that its file tool "did not emit" in this run and wrote the files through the shell instead, checking bytes afterwards. The result is clean. Worth watching: if the file tool keeps failing, runs will get slower.
 - Next: merge task 014, try the library API in the scratch copy, write the spec for task 015.
+
+## 2026-11-28T04:05Z  S-20261128-0323
+- Did: merged task 014 into the job branch (c976b4e). Tried reference list and read routes with 11 tests in the scratch copy: 72 backend tests pass. Wrote the spec for task 015: the test file given complete, the two routes specified with their signatures.
+- Learned: timestamps come out of the API as `2026-07-01T12:01:00Z`. Because the coder's file tool failed in the last run, the spec now allows writing through the shell as a fallback, with a byte check afterwards, and still forbids using git on files.
+- Next: dispatch task 015-library-api attempt 1.
