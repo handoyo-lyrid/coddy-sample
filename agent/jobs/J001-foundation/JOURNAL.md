@@ -1,0 +1,22 @@
+# Journal: J001 Foundation
+
+Append-only. One entry per checkpoint.
+
+## 2026-11-28T02:05Z  S-20261128-0146
+- Did: the owner listed the project in the main directive, so this session opened job J001. Ran `setup\init-project.ps1` (created `agent/` folders, `AGENTS.md`, installed 7 skills from framework b209b36). Created the job branch `job/J001-foundation` on a repository that had no commits. Recorded decisions 1 to 9 in `agent/DECISIONS.md`. Filled in the project facts in `AGENTS.md`. Wrote the spec for task 001.
+- Learned:
+  - The official MinIO images cannot be pulled (`minio/minio`: repository does not exist; `quay.io/minio/minio`: 401). Asked the owner; the owner chose RustFS. `rustfs/rustfs:1.0.7` pulls and was tested: health endpoint, credentials, and the S3 calls the app needs with boto3 (decision 1).
+  - Tried the task 001 compose file in scratch under another project name: `docker compose up -d --wait` exits 0 and both services become healthy. `postgres:18` keeps data in `/var/lib/postgresql/18/docker`.
+  - pip-tools 7.7.0 in `python:3.13-slim` resolves the planned backend dependencies (42 pins, fastapi 0.165.0, sqlalchemy 2.1.9, psycopg 3.3.9, alembic 1.20.1, boto3 1.44.13, pytest 9.2.0).
+  - Current frontend versions: react 19.3.1, vite 8.4.0, @vitejs/plugin-react 6.3.0, typescript 7.0.2, vitest 5.1.2, jsdom 31.0.1, @testing-library/react 16.3.3, @testing-library/jest-dom 8.0.0. TypeScript 7 is new to the supervisor: try the tsconfig in scratch before writing the spec for task 005.
+  - `machine.json` has no dispatcher, so coder runs are started by hand as the skill `coddy-dispatch-coder` section 5 describes. The preconditions hold: `TERM_PROGRAM` is `vscode`, `opencode service status` prints an address, and `opencode models` lists `lyrid/inkling-2-mini`.
+  - `.vscode/tasks.json` was already in the project folder, untracked, with four "Moments:" Docker tasks. It is the owner's file. It is committed unchanged with the baseline so that the working tree is clean before coder runs.
+- Next: commit the baseline on the job branch, create `task/001-compose-infra`, dispatch task 001 attempt 1.
+
+### Framework feedback
+- `SESSIONS.md` "Starting a session" does not say what to do when the project's default branch has no commits. G6 forbids working on the default branch, and nothing grants the first commit. This session made the job branch the first branch with history (decision 9). A rule for an empty repository would remove the guess.
+- The first two sessions ended at once because the main directive listed no project while the launch folder had a project directive. The status file explained it, but a human had to ask how to list a project. `BOOTSTRAP.md` or the starter main directive could show the exact lines to add.
+- The starter main directive keeps the line "(none yet: add projects in this form)" after a project is added, and its `Updated` line still says "by setup (starter file; replace with your own)". The supervisor compares `Updated` lines to detect a changed directive, so a human edit that does not touch that line is invisible to the comparison. This session noticed the change only because the human said so.
+- G5 forbids passwords in specs and code, while the project directive requires a committed `.env.example` "with safe local defaults", which a spec must spell out. This session treated the placeholder values as not secret. The rule could say so.
+- The `CODDY_HOME` environment variable is empty in the VS Code integrated terminal the supervisor runs in (the bootstrap sets it for the user, and this terminal did not pick it up). The standard location was used.
+- The project directive names MinIO and grants pulling "MinIO" images; the owner's spoken change to RustFS is recorded in decision 1, but the directive file still says MinIO. Agents may not edit it.
