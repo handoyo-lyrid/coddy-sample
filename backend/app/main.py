@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from app import health
 from app.clips import router as clips_router
 from app.delivery import router as delivery_router
+from app.moment_routes import router as moment_router
 from app.storage import ensure_bucket
 from app.videos import router as videos_router
 
@@ -27,6 +28,7 @@ app = FastAPI(title="Moments", lifespan=lifespan)
 app.include_router(videos_router)
 app.include_router(delivery_router)
 app.include_router(clips_router)
+app.include_router(moment_router)
 
 
 @app.get("/api/health")

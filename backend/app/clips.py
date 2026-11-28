@@ -39,41 +39,62 @@ def get_clip_or_404(session: Session, clip_id: uuid.UUID) -> Clip:
     return clip
 
 
-@router.post("", status_code=201)
-def create_clip(body: ClipCreate, session: Session = Depends(get_session)) -> ClipOut:
-    """Create a clip and queue its export.
+def checked_range(video: Video, start_seconds: float, end_seconds: float) -> tuple[float, float]:
+    """Return the range of a clip of the video, with an end past the end of the video moved to the end.
 
-    Records only what the person asked for; the worker makes the file. An end past the end of the
-    video is moved to the end, because the preview may be a frame longer than the original.
-    Raises HTTPException 404 when the video is unknown.
-    Raises HTTPException 409 when the video is not ready.
-    Raises HTTPException 422 when the name is empty once trimmed, when the start lies at or past the
-    end of the video, or when the clip would be shorter than MIN_CLIP_SECONDS.
+    The end is moved because a person marks positions on the preview, which may be a frame longer
+    than the original.
+    Raises HTTPException 422 when the start lies at or past the end of the video, or when the range
+    would be shorter than MIN_CLIP_SECONDS.
     """
-    video = session.get(Video, body.video_id)
-    if video is None:
-        raise HTTPException(status_code=404, detail="video not found")
-    if video.status != "ready" or video.duration_seconds is None:
-        raise HTTPException(status_code=409, detail="video is not ready")
-    name = body.name.strip()
-    if not name:
-        raise HTTPException(status_code=422, detail="name is empty")
-    if body.start_seconds >= video.duration_seconds:
+    if start_seconds >= video.duration_seconds:
         raise HTTPException(status_code=422, detail="start is past the end of the video")
-    end_seconds = min(body.end_seconds, video.duration_seconds)
-    if end_seconds - body.start_seconds < MIN_CLIP_SECONDS:
+    end_seconds = min(end_seconds, video.duration_seconds)
+    if end_seconds - start_seconds < MIN_CLIP_SECONDS:
         raise HTTPException(
             status_code=422, detail=f"a clip must be at least {MIN_CLIP_SECONDS} seconds long"
         )
+    return start_seconds, end_seconds
+
+
+def new_clip(session: Session, video: Video, name: str, start_seconds: float, end_seconds: float) -> Clip:
+    """Add a clip of the video to the session and queue its export, without committing.
+
+    Records only what the person asked for; the worker makes the file. The name is trimmed and the
+    range goes through checked_range. The caller commits, so that the clip, its export job and any
+    other change of the same request are stored together or not at all.
+    Raises HTTPException 409 when the video is not ready.
+    Raises HTTPException 422 when the name is empty once trimmed, and the errors of checked_range.
+    """
+    if video.status != "ready" or video.duration_seconds is None:
+        raise HTTPException(status_code=409, detail="video is not ready")
+    name = name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="name is empty")
+    start_seconds, end_seconds = checked_range(video, start_seconds, end_seconds)
     clip = Clip(
         id=uuid.uuid4(),
         video_id=video.id,
         name=name,
-        start_seconds=body.start_seconds,
+        start_seconds=start_seconds,
         end_seconds=end_seconds,
     )
     session.add(clip)
     jobqueue.enqueue(session, "export_clip", {"clip_id": str(clip.id)})
+    return clip
+
+
+@router.post("", status_code=201)
+def create_clip(body: ClipCreate, session: Session = Depends(get_session)) -> ClipOut:
+    """Create a clip and queue its export.
+
+    Raises HTTPException 404 when the video is unknown, and the errors of new_clip: 409 when the
+    video is not ready, 422 for an empty name or a range that does not fit.
+    """
+    video = session.get(Video, body.video_id)
+    if video is None:
+        raise HTTPException(status_code=404, detail="video not found")
+    clip = new_clip(session, video, body.name, body.start_seconds, body.end_seconds)
     session.commit()
     return clip_to_out(clip)
 

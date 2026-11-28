@@ -79,6 +79,8 @@ def test_a_video_that_is_not_ready_has_no_media_urls() -> None:
         "error": None,
         "thumbnail_url": None,
         "preview_url": None,
+        "analysis_status": None,
+        "analysis_error": None,
     }
 
 
