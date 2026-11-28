@@ -177,3 +177,9 @@ Frontend (all task 006, exact versions in `frontend/package.json`):
 - **Several files:** uploaded one after the other, each with its own progress line. A failed upload stays on the page with its reason and the next file goes ahead.
 - **What a row shows:** thumbnail, file name, a line of facts (length, picture size, file size, recording date as far as known) and, unless the video is ready, its state or the reason it failed. Only a ready video has a play button. The player is one `<video controls>` with the preview and the thumbnail as poster.
 - **Left out on purpose:** removing an abandoned upload from the list, paging beyond the newest 200 videos, and deleting a video (originals are never deleted).
+
+## 22. The page shell (2026-11-28, J002; refines decision 18)
+
+- **Decision:** `App` is a shell with the product name, two buttons and both views. Both views stay mounted; the one not chosen is hidden with the `hidden` attribute. The views come in as props with the real components as defaults.
+- **Why:** an upload of several gigabytes takes minutes. If the library were unmounted while a person looks at the status view, its progress lines would be gone and the list would not be loaded again when the upload ends. The status view keeps asking for the health check every 10 seconds while hidden, which costs nothing on localhost.
+- **Alternatives:** unmounting the hidden view (loses upload state); moving upload state up into the shell (more code for the same effect); a router (a dependency for two views).
