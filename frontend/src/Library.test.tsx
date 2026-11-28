@@ -95,15 +95,22 @@ describe("Library", () => {
     expect(screen.queryByText("Loading...")).toBeNull();
   });
 
-  it("plays a ready video when its play button is pressed, and closes the player again", async () => {
-    const { container } = render(<Library list={async () => pageOf(video({}))} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Play beach.mp4" }));
-    const player = container.querySelector("video");
-    expect(player?.getAttribute("src")).toBe("/api/videos/v1/preview");
-    expect(player?.getAttribute("poster")).toBe("/api/videos/v1/thumbnail");
-    expect(player?.hasAttribute("controls")).toBe(true);
+  it("opens the panel of a ready video when its play button is pressed, and closes it again", async () => {
+    const panel = (shown: Video, close: () => void) => (
+      <div>
+        <p>panel of {shown.filename}</p>
+        <button type="button" onClick={close}>
+          Close
+        </button>
+      </div>
+    );
+    render(<Library list={async () => pageOf(video({}))} renderPanel={panel} />);
+    expect(await screen.findByText("beach.mp4")).toBeTruthy();
+    expect(screen.queryByText("panel of beach.mp4")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Play beach.mp4" }));
+    expect(screen.getByText("panel of beach.mp4")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(container.querySelector("video")).toBeNull();
+    expect(screen.queryByText("panel of beach.mp4")).toBeNull();
   });
 
   it("asks again every 3 seconds while a video is processing, and stops when none is", async () => {

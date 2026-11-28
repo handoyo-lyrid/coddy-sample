@@ -2,8 +2,9 @@
 // It talks to the backend only through the two functions passed in as props, so the tests can pass fakes.
 
 import { useCallback, useEffect, useState } from "react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 
+import VideoPanel from "./VideoPanel";
 import { formatDuration, formatSize, listVideos, uploadVideo } from "./videos";
 import type { Video, VideoPage } from "./videos";
 
@@ -14,6 +15,13 @@ export const POLL_MILLISECONDS = 3000;
 interface LibraryProps {
   list?: () => Promise<VideoPage>;
   upload?: (file: File, onProgress: (fraction: number) => void) => Promise<Video>;
+  /** Builds the panel for the video a person chose to play. Tests pass a stand-in. */
+  renderPanel?: (video: Video, close: () => void) => ReactNode;
+}
+
+/** The real panel. The key makes React start a fresh panel, with fresh marks, for each video. */
+function defaultPanel(video: Video, close: () => void): ReactNode {
+  return <VideoPanel key={video.id} video={video} onClose={close} />;
 }
 
 /** One file this page is uploading or failed to upload. */
@@ -61,7 +69,7 @@ function stateText(video: Video): string | null {
 
 /** The library: add videos, list them with their state, and play the ones that are ready. */
 export default function Library(props: LibraryProps) {
-  const { list = listVideos, upload = uploadVideo } = props;
+  const { list = listVideos, upload = uploadVideo, renderPanel = defaultPanel } = props;
   const [page, setPage] = useState<VideoPage | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [uploads, setUploads] = useState<UploadRow[]>([]);
@@ -133,13 +141,7 @@ export default function Library(props: LibraryProps) {
           ))}
         </ul>
       )}
-      {selected !== null && (
-        <div className="player">
-          <h3>{selected.filename}</h3>
-          <video controls src={selected.preview_url ?? undefined} poster={selected.thumbnail_url ?? undefined} />
-          <button type="button" onClick={() => setSelectedId(null)}>Close</button>
-        </div>
-      )}
+      {selected !== null && renderPanel(selected, () => setSelectedId(null))}
       {loadError !== null && <p className="load-error">The library could not be loaded: {loadError}</p>}
       {page === null && loadError === null && <p>Loading...</p>}
       {page !== null && page.items.length === 0 && <p>No videos yet. Add one to get started.</p>}
