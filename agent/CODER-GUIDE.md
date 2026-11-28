@@ -17,7 +17,7 @@ The supervisor maintains this file. The coder never edits it.
 1. Never use git to change files: no `git checkout`, `git restore`, `git stash`, `git reset`. They also throw away the work you were asked to do. If you damaged a file, repair it with your file tool, or write a BLOCKED report.
 2. Never run `docker compose down`, never stop or remove containers or volumes, never add `-v`. The owner's copy of the app is running with their data. `docker compose up -d --wait` and `docker compose run --rm ...` are all you need.
 3. Never copy a value from `.env.example` (user names, passwords, keys) into code, tests, documents or your report. Code reads settings through `get_settings()` in `backend/app/config.py`.
-4. Never edit `backend/requirements.txt` or `frontend/package-lock.json` by hand, and never add a dependency the spec does not name.
+4. Never edit `backend/requirements.txt`, `frontend/package-lock.json` or `e2e/package-lock.json` by hand, and never add a dependency the spec does not name.
 
 ## Writing a file through the shell
 

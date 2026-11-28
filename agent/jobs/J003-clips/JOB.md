@@ -35,7 +35,7 @@ Decisions: `agent/DECISIONS.md` entries 23 to 26. The queue, the worker, the med
 | 036 | frontend-clip-list: a video's clips with state and download | accepted |
 | 039 | frontend-video-panel: video, editor and list together, opened from the library | accepted |
 | 037 | page-check: a headless browser walks through upload, play and cut | accepted |
-| 038 | readme: bring the README up to date | planned |
+| 038 | readme: bring the README up to date | accepted |
 
 ## Outcome
 Not closed yet.
