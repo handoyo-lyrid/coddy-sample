@@ -18,3 +18,7 @@
 - Did: dispatched task 040 attempt 1 (coder-default, session ses_coddy040momentsmodel, 59 seconds, exit 0). Report: DONE. Reviewed: only the four named files, the report and the run log changed; all four files are byte for byte the reference copy's (no byte-order mark, no carriage return, ASCII, one final newline). Reran: build exit 0; the four model and migration test files 43 passed; full backend suite 232 passed in 220 seconds. Accepted task 040.
 - Learned: the analysis can decode the sound once to a raw file that both the level reader and the speech recogniser read (decision 28 corrected: a file rather than a pipe, so `run_ffmpeg` and its time limit are reused). Reference of task 041 (`backend/app/signals.py`, numpy, a generated 30 second fixture with speech, a loud tone, pink noise and two cuts): 13 tests pass at the first run.
 - Next: merge 040, write and dispatch the spec for task 041.
+
+## 2026-11-28T16:15Z  S-20261128-1457
+- Did: merged task 040 into the job branch (ba3b904). Merged the planned tasks 041 and 042 into one, 041-signals (both readers, about 100 lines, five files), and wrote its spec: the module described by behaviour with its constants, dataclasses and docstring given exactly; the test file and the fixture helper given complete; numpy through the lock helper. In the reference copy the spec's test command gives 31 passed.
+- Next: dispatch task 041-signals attempt 1.

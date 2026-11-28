@@ -30,8 +30,8 @@ Decisions: `.coddy-agent/DECISIONS.md` entries 28 to 33. The queue, the worker, 
 | ID | Title | Status |
 |---|---|---|
 | 040 | moments-model: tables for analysis state, moments and transcript segments | accepted |
-| 041 | audio-windows: level and noisiness of the sound, half a second at a time | planned |
-| 042 | scene-changes: where the picture cuts to a new scene | planned |
+| 041 | signals: level and noisiness of the sound, and where the picture cuts | planned |
+| 042 | (merged into 041 before any spec: both readers fit one task) | dropped |
 | 043 | speech: local transcription with faster-whisper | planned |
 | 044 | moment-events: signals into events | planned |
 | 045 | moment-candidates: events into ranked candidates with reasons | planned |
