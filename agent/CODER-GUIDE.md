@@ -50,10 +50,10 @@ if (-not $text.Contains($old)) { throw "old text not found in $path" }
 [System.IO.File]::WriteAllText($path, $text.Replace($old, $new), (New-Object System.Text.UTF8Encoding($false)))
 ```
 
-The closing `'@` must be the first thing on its line. After every such write, check the file. This must print `bom=False cr=0`:
+The closing `'@` must be the first thing on its line. After every such write, check the file. This must print `bom=False cr=0 end=True` (`end` says that the file ends with a newline; the first pattern adds it with `+ "`n"`, so keep that part):
 
 ```powershell
-$bytes = [System.IO.File]::ReadAllBytes($path); "bom=$($bytes[0] -eq 239) cr=$(@($bytes -eq 13).Count)"
+$bytes = [System.IO.File]::ReadAllBytes($path); "bom=$($bytes[0] -eq 239) cr=$(@($bytes -eq 13).Count) end=$($bytes[-1] -eq 10)"
 ```
 
 ## Documentation style

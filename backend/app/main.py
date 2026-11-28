@@ -1,3 +1,4 @@
+"""The FastAPI application: what happens at startup, the routers, and the health endpoint."""
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -12,6 +13,11 @@ from app.videos import router as videos_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Runs once before the first request is served: make sure the storage bucket exists.
+
+    If that fails the application does not start, so a wrong storage setup shows up at once and
+    not on the first upload.
+    """
     ensure_bucket()
     yield
 
@@ -23,6 +29,11 @@ app.include_router(delivery_router)
 
 @app.get("/api/health")
 def get_health() -> JSONResponse:
+    """Report whether the database and the object storage can be reached.
+
+    Answers 200 with "status": "ok" when every check passes and 503 with "status": "degraded"
+    when one fails; "checks" holds the result of each check.
+    """
     checks = health.run_checks()
     degraded = any(result["status"] == "error" for result in checks.values())
     status_code = 503 if degraded else 200

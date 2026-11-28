@@ -17,6 +17,7 @@ What makes specs succeed here. Update when you learn something, and remove what 
 - For every spec that gives a fixture or a cleanup step, ask: what does this delete, and where? The supervisor's own spec for task 013 gave a fixture that emptied the application's database and bucket (fixed in task 019).
 - Never take the shell away from this coder. Its model sometimes cannot produce a call to its editing tool at all: it means to call `edit` and sends `shell` instead, over and over (task 020, attempts 1 and 2; the session export shows it saying so itself). Writing through the shell is then the only way it can change a file, and the guide gives it a tested pattern. A review note that says "use the editing tool, not the shell" turns this into a BLOCKED report.
 - When a run looks odd, export the coder's session (`opencode session export <session id>`, to scratch) and read the reasoning and tool calls. It showed the cause of the task 020 loop in a minute, and what the run cost.
+- A limit such as "lines are at most 110 characters" must also hold for the files the spec gives complete; the coder notices the contradiction (task 024) and has to guess which instruction wins.
 - In review, check the bytes of every changed file (byte-order mark, carriage returns, non-ASCII, final newline). The coder's file tool sometimes fails and it falls back to the shell.
 
 ## What needs more than the default
@@ -37,6 +38,7 @@ One line per missed attempt, newest last. None of these was a rejected attempt; 
 | 2026-11-28 | 016 | 1 | `backend/tests/clips.py` came back with one blank line between two functions and no final newline; the supervisor fixed two characters and accepted | coder habit | guide "Always" 4 and 5 |
 | 2026-11-28 | 020 | 1 | the run ended after 34 seconds with the provider's error `ExceededBudget`; nothing changed, no report | environment (spending limit on the coder's key); not counted | asked the owner, who raised the limit |
 | 2026-11-28 | 020 | 2 | BLOCKED, nothing changed: the model could not produce a call to its editing tool and sent about forty `echo` commands instead (9 cents, twice a normal run); the supervisor's review note had forbidden the shell, so it rightly stopped | capability (tool calling) made worse by a spec gap (the supervisor's review note) | guide "Always" 3 rewritten and a tested shell pattern added to the guide; review note corrected; fresh coder session for attempt 3 |
+| 2026-11-28 | 024 | 1 | `backend/tests/test_documentation.py` (given complete) and the report came back without the final newline; the supervisor added it and accepted. The coder wrote through the shell and left out the `+ newline` part of the guide's pattern; its byte check did not look at the end of the file | coder habit, and a gap in the guide's check | the guide's byte check now also prints `end=True` |
 
 ## Scorecard
 

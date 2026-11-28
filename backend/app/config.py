@@ -1,3 +1,4 @@
+"""The backend's settings, read from environment variables."""
 import functools
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -5,6 +6,14 @@ from sqlalchemy.engine import URL
 
 
 class Settings(BaseSettings):
+    """The backend's settings.
+
+    One field per environment variable; the variable's name is the field's name in capitals
+    (`POSTGRES_USER` fills `postgres_user`). Fields without a default must be set, and Docker
+    Compose sets them from `.env.example` and `.env`. Other environment variables in the
+    container are ignored. `upload_part_size_bytes` is the size of one part of an upload
+    (16 MiB); every part except the last has exactly this size.
+    """
     model_config = SettingsConfigDict(extra="ignore")
 
     postgres_user: str
@@ -21,6 +30,11 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> URL:
+        """Return the SQLAlchemy URL for the database, for the psycopg 3 driver.
+
+        It is built with `URL.create` so that special characters in the password need no
+        escaping.
+        """
         return URL.create(
             drivername="postgresql+psycopg",
             username=self.postgres_user,
@@ -33,4 +47,8 @@ class Settings(BaseSettings):
 
 @functools.lru_cache
 def get_settings() -> Settings:
+    """Return the settings, read once per process and then reused.
+
+    A test that wants other values must set the environment variables before the first call.
+    """
     return Settings()

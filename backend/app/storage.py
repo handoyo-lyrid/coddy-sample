@@ -1,3 +1,4 @@
+"""The object storage client (S3 API, served by RustFS), creating the bucket, and the storage health check."""
 import functools
 
 import boto3
@@ -10,6 +11,12 @@ from app.config import get_settings
 
 @functools.lru_cache
 def get_s3_client() -> botocore.client.BaseClient:
+    """Return the one S3 client of this process.
+
+    Path-style addressing is used because the store is reached under one host name, not under a
+    name per bucket. The timeouts are short and nothing is retried, so that the health check
+    answers within seconds when the store is down.
+    """
     settings = get_settings()
     return boto3.client(
         "s3",
@@ -27,6 +34,12 @@ def get_s3_client() -> botocore.client.BaseClient:
 
 
 def ensure_bucket() -> None:
+    """Create the application's bucket if it does not exist.
+
+    Called once when the backend starts. Raises ClientError for every other problem, for example
+    wrong credentials, and whatever the client raises when the store cannot be reached; the
+    backend then does not start.
+    """
     bucket = get_settings().s3_bucket
     try:
         get_s3_client().head_bucket(Bucket=bucket)
@@ -38,4 +51,9 @@ def ensure_bucket() -> None:
 
 
 def check_storage() -> None:
+    """Ask the store for the application's bucket.
+
+    Raises whatever the client raises when the store cannot be reached or the bucket is missing.
+    Used by the health check.
+    """
     get_s3_client().head_bucket(Bucket=get_settings().s3_bucket)
