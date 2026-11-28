@@ -70,3 +70,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 015 attempt 1 (coder-default, session ses_coddy015libraryapi, 131 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the three files the spec named; the test file is identical to the spec; `schemas.py` gained only `VideoList`; `videos.py` gained two imports and the two routes, with the count done in the database and the paging in the query. No byte-order marks. Reran the three acceptance commands: build exit 0, 72 passed, `videos` empty afterwards. Accepted task 015.
 - Learned: the coder again had no working file tool and wrote through the shell with byte checks, as the spec now allows. Clean result.
 - Next: merge task 015, try thumbnail and preview generation in the scratch copy, write the spec for task 016.
+
+## 2026-11-28T04:11Z  S-20261128-0323
+- Did: merged task 015 into the job branch (c027229). Tried reference `make_thumbnail` and `make_preview` with 11 tests in the scratch copy: 83 backend tests pass. Wrote the spec for task 016: the test file given complete, the exact ffmpeg argument lists given as tried, the functions for the coder to write around them.
+- Learned: the backend test run now takes about 77 seconds, up from 22, because these tests encode HEVC and tone-map HDR. Decided that an ffmpeg failure raises a new `TranscodeError` (may be temporary, so the job retries) and not `MediaError` (the file is not a usable video, so the job fails at once). An HDR preview reports colour transfer `bt709` after tone mapping.
+- Next: dispatch task 016-media-transform attempt 1.
