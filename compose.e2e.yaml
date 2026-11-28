@@ -14,7 +14,7 @@ services:
   frontend:
     ports: !reset []
 
-  # Makes the two test videos with the helpers of the backend tests. It runs as root because a
+  # Makes the three test videos with the helpers of the backend tests. It runs as root because a
   # fresh volume belongs to root.
   e2e-clips:
     build: ./backend
@@ -24,9 +24,10 @@ services:
       - -c
       - |
         from pathlib import Path
-        from tests.clips import make_phone_clip, make_plain_clip
+        from tests.clips import make_moments_clip, make_phone_clip, make_plain_clip
         make_plain_clip(Path("/clips/plain.mp4"), seconds=6)
         make_phone_clip(Path("/clips/phone.mov"), seconds=4)
+        make_moments_clip(Path("/clips/moments.mp4"))
     volumes:
       - e2e-clips:/clips
 
