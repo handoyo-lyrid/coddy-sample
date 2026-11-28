@@ -10,10 +10,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 # Files that are not documented yet. Later tasks take names out of this set until it is empty.
 # Never add a name to it: new code is documented when it is written.
 NOT_YET_DOCUMENTED = {
-    "app/jobqueue.py",
     "app/media.py",
-    "app/models.py",
-    "app/schemas.py",
     "app/videos.py",
     "tests/clips.py",
     "tests/conftest.py",

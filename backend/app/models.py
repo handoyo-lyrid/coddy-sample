@@ -1,3 +1,7 @@
+"""The database tables as SQLAlchemy models.
+
+A change here needs a migration in `backend/migrations/versions/`.
+"""
 import uuid
 from datetime import datetime
 from typing import Any
@@ -8,10 +12,19 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
+    """The base class that all models share."""
     pass
 
 
 class Job(Base):
+    """One background job (table `jobs`).
+
+    `kind` names the handler that runs it and `payload` is the handler's JSON argument. `status` is
+    `queued`, `running`, `succeeded` or `failed`. `attempts` counts how often it was started and
+    `max_attempts` limits that. `run_after` is the earliest time it may run, which is how a retry is
+    delayed. `locked_at` and `locked_by` say when and by which worker it was taken. `last_error` is
+    the text of the last failure.
+    """
     __tablename__ = "jobs"
     __table_args__ = (
         CheckConstraint("status IN ('queued', 'running', 'succeeded', 'failed')", name="ck_jobs_status"),
@@ -33,6 +46,17 @@ class Job(Base):
 
 
 class Video(Base):
+    """One uploaded video (table `videos`).
+
+    `status` goes from `uploading` to `processing` and then to `ready` or `failed`. `original_key` is
+    the object key of the original file, which is never changed or deleted. `upload_id` is the
+    storage's multipart upload id while the upload runs and null afterwards; `part_size` is the size
+    of the upload's parts, fixed when the upload starts. `duration_seconds`, `width`, `height`,
+    `rotation`, `video_codec`, `has_audio`, `is_hdr` and `recorded_at` are read from the file during
+    processing and are null before; `width` and `height` are the picture as it is shown, with the
+    rotation already applied. `thumbnail_key` and `preview_key` are the object keys of the generated
+    files, null until the video is ready. `error` says why processing failed.
+    """
     __tablename__ = "videos"
     __table_args__ = (
         CheckConstraint("status IN ('uploading', 'processing', 'ready', 'failed')", name="ck_videos_status"),

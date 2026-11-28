@@ -1,3 +1,4 @@
+"""The JSON shapes of the videos API: request and response bodies."""
 import uuid
 from datetime import datetime
 
@@ -7,12 +8,23 @@ from app.models import Video
 
 
 class VideoCreate(BaseModel):
+    """The body of `POST /api/videos`.
+
+    The file's name, its size in bytes (at least 1), and its content type when the browser knows one.
+    """
     filename: str = Field(min_length=1, max_length=255)
     size_bytes: int = Field(ge=1)
     content_type: str | None = Field(default=None, max_length=255)
 
 
 class VideoOut(BaseModel):
+    """A video as the API returns it.
+
+    It carries what a client needs and no storage keys. The fields read from the file are null until
+    the video has been processed; `width` and `height` are the picture as it is shown. `error` is only
+    set for a failed video. `thumbnail_url` and `preview_url` are paths under `/api/videos/` and are
+    only set for a ready video.
+    """
     id: uuid.UUID
     filename: str
     status: str
@@ -28,17 +40,27 @@ class VideoOut(BaseModel):
 
 
 class VideoList(BaseModel):
+    """One page of the library: the videos on it, and the number of videos in the whole library."""
     items: list[VideoOut]
     total: int
 
 
 class UploadStarted(BaseModel):
+    """The answer to `POST /api/videos`.
+
+    The new video, the size of one part in bytes, and how many parts the client must send.
+    """
     video: VideoOut
     part_size: int
     part_count: int
 
 
 def video_to_out(video: Video) -> VideoOut:
+    """Convert a database row into the shape the API returns.
+
+    The two URLs are set only when the video is ready and the file exists, so a client never gets a
+    link that would answer 404.
+    """
     ready = video.status == "ready"
     return VideoOut(
         id=video.id,
