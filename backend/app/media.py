@@ -2,6 +2,7 @@ import json
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 
 HDR_TRANSFERS = {"smpte2084", "arib-std-b67"}
 
@@ -154,4 +155,81 @@ def probe(source: str) -> MediaInfo:
         has_audio=has_audio,
         is_hdr=video.get("color_transfer") in HDR_TRANSFERS,
         recorded_at=_recorded_at(format_data),
+    )
+
+FFMPEG = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y"]
+TONE_MAP = (
+    "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,"
+    "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv"
+)
+THUMBNAIL_LONG_SIDE = 640
+PREVIEW_LONG_SIDE = 1280
+PREVIEW_MAX_FRAME_RATE = 30.0
+
+
+class TranscodeError(Exception):
+    """Raised when ffmpeg fails or takes too long."""
+
+    pass
+
+
+def scale_filter(long_side: int) -> str:
+    """Scale filter text: limits the longer side, keeps the shape, never enlarges, keeps both sides even."""
+    return (
+        f"scale=w='min({long_side},iw)':h='min({long_side},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
+    )
+
+
+def video_filters(info: MediaInfo, long_side: int) -> str:
+    """ffmpeg video filter chain for the source and the target long side."""
+    if info.is_hdr:
+        return TONE_MAP + "," + scale_filter(long_side)
+    return scale_filter(long_side)
+
+
+def preview_frame_rate(info: MediaInfo) -> float:
+    """Frame rate for the preview, capped at PREVIEW_MAX_FRAME_RATE."""
+    if info.frame_rate is None:
+        return PREVIEW_MAX_FRAME_RATE
+    return min(info.frame_rate, PREVIEW_MAX_FRAME_RATE)
+
+
+def ffmpeg_timeout(info: MediaInfo) -> float:
+    """Seconds ffmpeg may run before it is considered too long."""
+    return max(600.0, info.duration_seconds * 20)
+
+
+def run_ffmpeg(arguments: list[str], timeout: float) -> None:
+    """Run ffmpeg with FFMPEG + arguments. Raises TranscodeError on timeout or non-zero exit."""
+    try:
+        result = subprocess.run(
+            FFMPEG + arguments, capture_output=True, text=True, timeout=timeout
+        )
+    except subprocess.TimeoutExpired:
+        raise TranscodeError("ffmpeg took too long")
+    if result.returncode != 0:
+        stderr = result.stderr.strip()
+        last_line = stderr.splitlines()[-1] if stderr else "no error message"
+        raise TranscodeError("ffmpeg failed: " + last_line[:300])
+
+
+def make_thumbnail(source: str, info: MediaInfo, output: Path) -> None:
+    """Write one JPEG frame near the start of the video to output."""
+    seek = min(1.0, info.duration_seconds / 2)
+    run_ffmpeg(
+        ["-ss", f"{seek:.3f}", "-i", source, "-frames:v", "1", "-vf", video_filters(info, THUMBNAIL_LONG_SIDE), "-q:v", "3", str(output)],
+        ffmpeg_timeout(info),
+    )
+
+
+def make_preview(source: str, info: MediaInfo, output: Path) -> None:
+    """Write a browser-playable MP4 preview to output."""
+    run_ffmpeg(
+        ["-i", source, "-map", "0:v:0", "-map", "0:a:0?",
+         "-vf", video_filters(info, PREVIEW_LONG_SIDE) + ",format=yuv420p",
+         "-r", f"{preview_frame_rate(info):.3f}", "-fps_mode", "cfr",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-profile:v", "high",
+         "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+         "-movflags", "+faststart", "-map_metadata", "-1", str(output)],
+        ffmpeg_timeout(info),
     )

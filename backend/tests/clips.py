@@ -66,3 +66,9 @@ def make_audio_only(path: Path, seconds: float = 2) -> Path:
     """A tone with no video stream."""
     _run(_tone(seconds) + ["-c:a", "aac", str(path)])
     return path
+
+
+def make_large_clip(path: Path, seconds: float = 1) -> Path:
+    """H.264 in MP4, 1920x1080, 30 frames per second, no audio. Larger than a preview may be."""
+    _run(_video("1920x1080", 30, seconds) + ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(path)])
+    return path

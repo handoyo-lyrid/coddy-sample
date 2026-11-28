@@ -75,3 +75,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 015 into the job branch (c027229). Tried reference `make_thumbnail` and `make_preview` with 11 tests in the scratch copy: 83 backend tests pass. Wrote the spec for task 016: the test file given complete, the exact ffmpeg argument lists given as tried, the functions for the coder to write around them.
 - Learned: the backend test run now takes about 77 seconds, up from 22, because these tests encode HEVC and tone-map HDR. Decided that an ffmpeg failure raises a new `TranscodeError` (may be temporary, so the job retries) and not `MediaError` (the file is not a usable video, so the job fails at once). An HDR preview reports colour transfer `bt709` after tone mapping.
 - Next: dispatch task 016-media-transform attempt 1.
+
+## 2026-11-28T04:16Z  S-20261128-0323
+- Did: dispatched task 016 attempt 1 (coder-default, session ses_coddy016mediatransform, 146 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the three files the spec named; the test file is identical to the spec; in `media.py` nothing existing changed, and the constants and both ffmpeg argument lists match the spec exactly. Supervisor fix during review (S2, two characters): `clips.py` had one blank line before the new function and no newline at the end of the file; made it two blank lines and a final newline. Reran the two acceptance commands before the fix: build exit 0, 83 passed in 79 seconds. Accepted task 016.
+- Learned: the coder added one-line docstrings to the new functions; harmless.
+- Next: merge task 016, try the processing job and worker loop in the scratch copy, write the spec for task 017.
