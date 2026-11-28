@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, Double, Identity, Index, Integer, Text, Uuid, func, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, Double, ForeignKey, Identity, Index, Integer, Text, Uuid, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -81,6 +81,39 @@ class Video(Base):
     recorded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     thumbnail_key: Mapped[str | None] = mapped_column(Text)
     preview_key: Mapped[str | None] = mapped_column(Text)
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class Clip(Base):
+    """One clip that a person cut from a video (table `clips`).
+
+    `video_id` is the video it is cut from; the original file is only read. `name` is what the person
+    called the moment. `start_seconds` and `end_seconds` are positions in the video. `status` goes from
+    `processing` to `ready` or `failed`. `export_key` is the object key of the exported file, and
+    `duration_seconds`, `width`, `height` and `size_bytes` are read from that file; all five are null
+    until the clip is ready. `error` says why the export failed.
+    """
+
+    __tablename__ = "clips"
+    __table_args__ = (
+        CheckConstraint("status IN ('processing', 'ready', 'failed')", name="ck_clips_status"),
+        CheckConstraint("start_seconds >= 0 AND end_seconds > start_seconds", name="ck_clips_range"),
+        Index("ix_clips_video_id_created_at", "video_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    video_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("videos.id", name="fk_clips_video_id_videos"))
+    name: Mapped[str] = mapped_column(Text)
+    start_seconds: Mapped[float] = mapped_column(Double)
+    end_seconds: Mapped[float] = mapped_column(Double)
+    status: Mapped[str] = mapped_column(Text, server_default="processing")
+    export_key: Mapped[str | None] = mapped_column(Text)
+    duration_seconds: Mapped[float | None] = mapped_column(Double)
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
     error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

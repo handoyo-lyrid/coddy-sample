@@ -63,7 +63,7 @@ def prepare_storage(test_database: None) -> None:
 
 
 def _empty_library() -> None:
-    """Delete every job, every video, every stored object and every unfinished upload in the tests'
+    """Delete every job, every clip, every video, every stored object and every unfinished upload in the tests'
     database and bucket.
 
     It first makes sure the settings point at the tests' database and bucket and raises RuntimeError
@@ -72,6 +72,8 @@ def _empty_library() -> None:
     require_test_targets()
     with get_engine().begin() as connection:
         connection.execute(sqlalchemy.text("DELETE FROM jobs"))
+        # Clips point at videos, so they have to go first.
+        connection.execute(sqlalchemy.text("DELETE FROM clips"))
         connection.execute(sqlalchemy.text("DELETE FROM videos"))
     client = get_s3_client()
     bucket = get_settings().s3_bucket
