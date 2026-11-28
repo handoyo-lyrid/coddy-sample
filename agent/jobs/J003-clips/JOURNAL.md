@@ -61,3 +61,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 033 into the job branch (482c4c0). Wrote a reference `clips.ts` (clip types, `listClips` for one video, `createClip`, the download address, a position formatter in tenths of a second) and 16 tests in the scratch copy: 69 frontend tests pass and the type check is clean. The error helper of `videos.ts` is exported so both clients share it. Wrote the spec for task 034.
 - Learned: nothing new; the pattern of task 021 is reused.
 - Next: dispatch task 034-frontend-clips-api attempt 1.
+
+## 2026-11-28T07:44Z  S-20261128-0643
+- Did: dispatched task 034 attempt 1 (coder-default, session ses_coddy034frontendclipsapi, 169 seconds, exit 0). Report: DONE, written through the guide's shell patterns. Reviewed: `clips.ts`, `clips.test.ts` and the report are new and `videos.ts` changed by the one word; the test file is identical to the supervisor's copy; `clips.ts` has the nine exports, the two calls as specified, the position formatter doing its arithmetic in tenths, and a comment on everything exported. Reran: test image built, 69 passed, type check exit 0. Accepted task 034.
+- Learned: nothing new.
+- Next: merge 034. Then task 035, the clip editor component: reference in the scratch copy first.

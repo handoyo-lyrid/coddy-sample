@@ -61,7 +61,7 @@ export class ApiError extends Error {
  * `response` is a response whose `ok` is false. The message is the API's own `detail` when the
  * body is JSON and carries one, otherwise `request failed with status N`.
  */
-async function errorFrom(response: Response): Promise<ApiError> {
+export async function errorFrom(response: Response): Promise<ApiError> {
   let message = `request failed with status ${response.status}`;
   try {
     const body: unknown = await response.json();
