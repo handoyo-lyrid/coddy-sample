@@ -82,8 +82,11 @@ def test_an_uploaded_clip_appears_in_the_library_with_duration_thumbnail_and_pre
     assert preview.has_audio is True
     assert stored(saved.thumbnail_key, tmp_path).read_bytes()[:2] == b"\xff\xd8"
 
-    assert [(job.kind, job.status, job.attempts) for job in jobs()] == [("process_video", "succeeded", 1)]
-    assert worker.run_once(session, "test-worker") is False
+    assert [(job.kind, job.status, job.attempts) for job in jobs()] == [
+        ("process_video", "succeeded", 1),
+        ("analyse_video", "queued", 0),
+    ]
+    assert row(video_id).analysis_status == "queued"
 
 
 def test_phone_footage_is_processed_upright(session: Session, tmp_path: Path) -> None:

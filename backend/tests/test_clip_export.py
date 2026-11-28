@@ -32,7 +32,10 @@ def session() -> Iterator[Session]:
 
 
 def ready_video(session: Session, data: bytes, filename: str) -> str:
-    """Upload the bytes through the API, let the worker process them, and return the video's id."""
+    """Upload the bytes through the API, let the worker process them, and return the video's id.
+
+    The analysis that processing queues is taken out of the queue again.
+    """
     started = client.post("/api/videos", json={"filename": filename, "size_bytes": len(data)}).json()
     video_id = started["video"]["id"]
     size = started["part_size"]
@@ -42,6 +45,9 @@ def ready_video(session: Session, data: bytes, filename: str) -> str:
     assert client.post(f"/api/videos/{video_id}/complete").status_code == 200
     assert worker.run_once(session, "test-worker") is True
     assert client.get(f"/api/videos/{video_id}").json()["status"] == "ready"
+    # These tests are about exports: without the analysis job, the export is the next job the worker takes.
+    with get_engine().begin() as connection:
+        connection.execute(sqlalchemy.text("DELETE FROM jobs WHERE kind = 'analyse_video'"))
     return video_id
 
 

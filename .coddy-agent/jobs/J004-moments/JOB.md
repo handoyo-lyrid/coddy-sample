@@ -35,7 +35,7 @@ Decisions: `.coddy-agent/DECISIONS.md` entries 28 to 33. The queue, the worker, 
 | 043 | speech: local transcription with faster-whisper | accepted |
 | 044 | moment-events: signals into events | accepted |
 | 045 | moment-candidates: events into ranked candidates with reasons | accepted |
-| 046 | analyse-job: the analysis job, queued after processing | planned |
+| 046 | analyse-job: the analysis job, queued after processing | accepted |
 | 047 | moments-api: list, adjust, dismiss and accept moments; start an analysis | planned |
 | 048 | search-api: search the transcripts | planned |
 | 049 | frontend-moments-api: client for moments and search | planned |
