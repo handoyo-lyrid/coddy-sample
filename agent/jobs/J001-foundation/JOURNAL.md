@@ -29,3 +29,8 @@ Append-only. One entry per checkpoint.
 ### Framework feedback
 - The dispatch skill says to run the coder in the foreground and not in the background. The supervisor's tool (Claude Code) can hold a foreground command for at most 10 minutes, less than the machine's 30 minute `runMinutes`. Each spec in this job therefore sets `runMinutes: 9`. A dispatcher that Claude Code may start in the background and be notified about, or a rule that allows it, would lift the cap.
 - With no dispatcher, this session wrote a throwaway helper in scratch that does section 5 of the dispatch skill (preconditions, lock, timed run, `runs.jsonl`, lock removal). It is close to what a shipped dispatcher needs.
+
+## 2026-11-28T02:04Z  S-20261128-0146
+- Did: merged task 001 into the job branch (fast-forward, f1c506a). Wrote the spec for task 002 (backend skeleton, `/api/health` with a check registry, lock file, tests, `backend` and `backend-lock` services). Added decision 10 (dependencies).
+- Learned: tried the planned health module and tests in a scratch container first. Starlette 1.10 prints a deprecation warning when its test client runs on `httpx` and names `httpx2` as the replacement; with `httpx2` 2.16.2 the tests pass with no warning. The spec uses `httpx2`. `useradd` exists in `python:3.13-slim`.
+- Next: dispatch task 002 attempt 1.

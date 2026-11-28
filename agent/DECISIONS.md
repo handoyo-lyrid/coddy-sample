@@ -13,7 +13,7 @@ Architecture decisions for this project: what was chosen, the alternatives consi
 ## 2. Stack and versions (2026-11-28, J001)
 
 - **Decision:** the owner's preferred stack, unchanged.
-  - Backend: Python 3.13 (`python:3.13-slim`), FastAPI, uvicorn, SQLAlchemy 2 with psycopg 3 (synchronous), Alembic, boto3, pydantic-settings. Tests: pytest, httpx.
+  - Backend: Python 3.13 (`python:3.13-slim`), FastAPI, uvicorn, SQLAlchemy 2 with psycopg 3 (synchronous), Alembic, boto3, pydantic-settings. Tests: pytest, httpx2.
   - Frontend: React 19, TypeScript, Vite 8, Vitest 5 with Testing Library and jsdom, built on `node:24-slim`, served by `nginx:1.29-alpine`.
   - Database: `postgres:18`. Its data volume mounts at `/var/lib/postgresql` (the 18 image keeps data in `/var/lib/postgresql/18/docker`).
 - **Why synchronous database access:** the heavy work is ffmpeg in worker processes, not request concurrency. Synchronous code is simpler to write, test and review.
@@ -73,3 +73,14 @@ Architecture decisions for this project: what was chosen, the alternatives consi
 
 - **Decision:** the repository had no commits when work began. The job branch `job/J001-foundation` is therefore the first branch with history, and `main` is left without commits for the owner to create from it. Task branches `task/NNN-name` start from the job branch and are merged back into it with a fast-forward once accepted.
 - **Why:** agents do not commit to the default branch (ground rule G6) and merging to `main` is not granted.
+
+## 10. Dependencies added in J001 (2026-11-28)
+
+Each is pinned through the lock file of its side (`backend/requirements.txt`, `frontend/package-lock.json`). One line per direct dependency; this list grows as tasks add them.
+
+Backend:
+- `fastapi` (task 002): the web framework for the API.
+- `uvicorn` (task 002): the server that runs the FastAPI app.
+- `pytest` (task 002): the test runner.
+- `httpx2` (task 002): required by FastAPI's test client. Starlette 1.10 deprecates plain `httpx` for this and names `httpx2` as the replacement.
+- `pip-tools` 7.7.0 (task 002): used only inside the `backend-lock` helper container to generate the lock file. Not installed in the backend image.
