@@ -1,14 +1,13 @@
-Written: 2026-11-28T03:14Z by S-20261128-0146
-Working tree: branch task/009-readme, clean, at the commit "009: spec" on top of 93fa370 (tasks 001 to 008 accepted and merged into job/J001-foundation)
+Written: 2026-11-28T03:19Z by S-20261128-0146
+Working tree: branch job/J001-foundation, clean, at the commit "J001: close job" on top of d218443. Task branches task/001 to task/009 are all merged into it. Nothing is running; no `agent/run.lock`.
 Main directive seen: 2026-11-28 (lists Moments at C:\repo\coddy-sample; its Updated line was not changed by the edit)
 Project directive seen: 2026-11-27
 
 ## Do next
-1. Dispatch task 009 (`agent/tasks/009-readme.md`), attempt 1, coder profile `coder-default`, coder session `ses_coddy009readme`. There is no dispatcher: follow the skill `coddy-dispatch-coder` section 5, in the foreground, limit 9 minutes. If `agent/run.lock` exists and no `opencode-cli` process is running, the run died: see `SESSIONS.md` "Recover the project".
-2. Review it (skill `coddy-review`): read the whole README against the spec for invented facts, check it contains no default credential, no byte-order mark, only ASCII. On accept: commit on the task branch, then `git checkout job/J001-foundation` and `git merge --ff-only task/009-readme`.
-3. Bring the project facts in `AGENTS.md` up to date (supervisor's own edit, a few lines).
-4. Verify the job's "Done when" list from a fresh clone of the job branch in scratch: stop the main stack first (same ports), use a different Compose project name so the clone gets fresh volumes and images, run `docker compose up -d --wait`, `GET /api/health` on 8000 and through 8080, `docker compose run --rm backend pytest -q`, `docker compose run --rm frontend-test`, then remove the clone's containers, volumes and images.
-5. Fill in "Outcome" and set `Status: DONE` in `JOB.md`, commit on the job branch, do a final checkpoint, set `State: BLOCKED` with the review request under `Needs human` (both directives say to stop and ask after each job), append the session end line, and report to the owner.
+1. Do not start job 2 until the owner has reviewed `job/J001-foundation`. Both directives say to stop and ask after each job. Check `<CODDY_HOME>/state/STATUS.md` and ask the human if one is present.
+2. Once the owner has reviewed it and `main` exists: open job J002 from the project directive's second work queue item ("Library: upload and browse") with `templates/job.md`, on a new branch `job/J002-library` created from `main`.
+3. Before the first spec of J002, decide and record (project directive, notes to the supervisor): the data model for videos and their derived files, the API shape for upload and library, and how the worker claims rows from the `jobs` table (decision 7). Add the worker service to `compose.yaml` then. Uploads must stream (project directive constraint "Streams, not buffers"): look at presigned multipart uploads to the object store through boto3 against streaming through nginx, which already has request buffering off and no body size limit (decision 12).
+4. Carry over what worked in J001: try every unfamiliar fact in scratch before it goes into a spec; give exact content for configuration files; give tests complete when the test technique is the hard part; set `runMinutes: 9` in each spec while there is no dispatcher; tell the coder to use its file tool and to write no byte-order mark; say in every spec that nothing runs on the host.
 
 ## Tried and ruled out
 - The official MinIO images: not pullable. The owner chose RustFS (decision 1). Do not go back to MinIO.
@@ -18,4 +17,6 @@ Project directive seen: 2026-11-27
 - A fixed upstream address in nginx: see decision 12.
 
 ## Open questions for a human
-- none
+- Please review the branch `job/J001-foundation` and create `main` from it (or say how you want it merged). Job 2 does not start before that.
+- The project directive still names MinIO and does not grant pulling nginx. Decisions 1 and 12 record what you chose in this session. Please update the directive so that it and the decisions agree.
+- Nobody has looked at the status page in a browser yet: `docker compose up -d --wait`, then open http://127.0.0.1:8080/.
