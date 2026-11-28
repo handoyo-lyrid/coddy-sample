@@ -20,3 +20,12 @@ Append-only. One entry per checkpoint.
 - G5 forbids passwords in specs and code, while the project directive requires a committed `.env.example` "with safe local defaults", which a spec must spell out. This session treated the placeholder values as not secret. The rule could say so.
 - The `CODDY_HOME` environment variable is empty in the VS Code integrated terminal the supervisor runs in (the bootstrap sets it for the user, and this terminal did not pick it up). The standard location was used.
 - The project directive names MinIO and grants pulling "MinIO" images; the owner's spoken change to RustFS is recorded in decision 1, but the directive file still says MinIO. Agents may not edit it.
+
+## 2026-11-28T02:01Z  S-20261128-0146
+- Did: dispatched task 001 attempt 1 by hand (coder-default, session ses_coddy001composeinfra, 53 seconds, exit 0). Report: DONE. Reviewed: the four files match the spec byte for byte in content, LF endings, nothing else changed. Reran all six acceptance commands: all pass (config exit 0, up --wait exit 0, both services healthy, psql prints 1, storage ready, down exit 0). No ports published, no .env created. Accepted task 001.
+- Learned: the small coder handles an exact-content infrastructure spec in under a minute. Correction: the first entry above is stamped 02:05Z but was written at about 01:57Z; the supervisor estimated the time instead of reading the clock. Times from here on are read from the clock.
+- Next: merge task/001-compose-infra into the job branch (fast-forward), write the spec for task 002.
+
+### Framework feedback
+- The dispatch skill says to run the coder in the foreground and not in the background. The supervisor's tool (Claude Code) can hold a foreground command for at most 10 minutes, less than the machine's 30 minute `runMinutes`. Each spec in this job therefore sets `runMinutes: 9`. A dispatcher that Claude Code may start in the background and be notified about, or a rule that allows it, would lift the cap.
+- With no dispatcher, this session wrote a throwaway helper in scratch that does section 5 of the dispatch skill (preconditions, lock, timed run, `runs.jsonl`, lock removal). It is close to what a shipped dispatcher needs.

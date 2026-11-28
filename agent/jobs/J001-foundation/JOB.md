@@ -28,7 +28,7 @@ Decisions: `agent/DECISIONS.md` entries 1 to 9.
 
 | ID | Title | Status |
 |---|---|---|
-| 001 | compose-infra: Postgres and RustFS in Docker Compose | planned |
+| 001 | compose-infra: Postgres and RustFS in Docker Compose | accepted |
 | 002 | backend-skeleton: FastAPI app, image, lock file, `/api/health` | planned |
 | 003 | database: settings, engine, Alembic, first migration, database check | planned |
 | 004 | storage: S3 client, bucket at startup, storage check | planned |
