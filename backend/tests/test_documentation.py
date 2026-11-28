@@ -11,8 +11,6 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 # Never add a name to it: new code is documented when it is written.
 NOT_YET_DOCUMENTED = {
     "app/media.py",
-    "app/videos.py",
-    "tests/clips.py",
     "tests/conftest.py",
 }
 

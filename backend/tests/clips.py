@@ -1,19 +1,34 @@
+"""Makes the small video files the tests use, with ffmpeg, from a test pattern and a tone.
+
+No media file is kept in the repository.
+"""
 import subprocess
 from pathlib import Path
 
+# The start of every ffmpeg command here: never read from the keyboard, print only errors,
+# and overwrite the output file.
 FFMPEG = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y"]
+# The creation time written into the clips that have one; tests compare the recording time
+# they read with it.
 CREATION_TIME = "2026-07-04T10:20:30Z"
 
 
 def _video(size: str, rate: int, seconds: float) -> list[str]:
+    """Return the ffmpeg input arguments for a test pattern video of this picture size,
+    frame rate and length in seconds."""
     return ["-f", "lavfi", "-i", f"testsrc2=size={size}:rate={rate}:duration={seconds}"]
 
 
 def _tone(seconds: float) -> list[str]:
+    """Return the ffmpeg input arguments for a 440 Hz tone of this length in seconds."""
     return ["-f", "lavfi", "-i", f"sine=frequency=440:sample_rate=48000:duration={seconds}"]
 
 
 def _run(args: list[str]) -> None:
+    """Run ffmpeg with the common start and these arguments.
+
+    Raises subprocess.CalledProcessError when ffmpeg fails.
+    """
     subprocess.run(FFMPEG + args, check=True, capture_output=True)
 
 

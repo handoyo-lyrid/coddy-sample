@@ -44,7 +44,7 @@ Decisions: `agent/DECISIONS.md` entries 13 to 19 (and 7 for the queue table).
 | 027 | frontend-shell: two views switched by buttons, status page in its own file, comments in the job 1 frontend files | accepted |
 | 024 | docs-core: document config, db, storage, health and main; a test that every backend module is documented | accepted |
 | 025 | docs-data: document models, schemas and the job queue; comments in the job 1 frontend files | accepted |
-| 026 | docs-api: document the upload and library routes and the clip helpers | planned |
+| 026 | docs-api: document the upload and library routes and the clip helpers | accepted |
 | 028 | docs-media: document the media functions and the test setup; the documentation test covers everything | planned |
 | 023 | readme: bring the README up to date (runs last) | planned |
 
