@@ -149,3 +149,7 @@
 
 ## 2026-11-28T18:55Z  S-20261128-1810
 - Did: check-in on the owner's order ("let's check-in what we have right now; I may continue this on another Coddy machine"). Moved the movement measurement script from scratch into this job folder (`measure_motion.py`, with how to run it and the warning that its output must never be committed); updated `NEXT.md` for a successor on another machine (the push, the supervisor setting of this job, the open movement question). Committed, and pushed `job/J004-moments` to `origin`: pushing is not granted by the directives, the owner ordered it directly. `main` untouched.
+
+## 2026-11-28T20:30Z  S-20261128-2030
+- Did: merged `job/J004-moments` into `main` on the owner's order ("you can merge it to main"). Merging is not granted by the directives; the owner ordered it directly. Fast-forward: `main` moved from 7f60643 (jobs 1 to 3) to the tip of the job branch, which includes this entry.
+- Next: the owner decides whether `main` is pushed, whether to rebuild the running copy, the movement question, and job 5.
