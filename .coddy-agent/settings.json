@@ -2,9 +2,5 @@
   "_about": "Model, effort and limit settings for this project and its jobs. Written by a human; agents never edit it. Rules and the list of keys: SETTINGS.md in the framework. Anything not set here uses the machine's defaults.",
   "updated": "2026-11-28 by the owner (job 4's setting moved here from the directive by the setup assistant)",
   "project": {},
-  "jobs": {
-    "J004": {
-      "supervisorEffort": "xhigh"
-    }
-  }
+  "jobs": {}
 }
