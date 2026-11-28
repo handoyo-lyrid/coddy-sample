@@ -61,6 +61,20 @@ services:
       - ./backend:/work
     command: ["sh", "-c", "pip install --quiet --root-user-action=ignore --disable-pip-version-check pip-tools==7.7.0 && pip-compile --quiet --strip-extras --no-header --output-file requirements.txt requirements.in"]
 
+  frontend-test:
+    profiles: ["test"]
+    build:
+      context: ./frontend
+      target: deps
+
+  frontend-lock:
+    profiles: ["tools"]
+    image: node:24-slim
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: ["npm", "install", "--package-lock-only", "--no-audit", "--no-fund"]
+
 volumes:
   db-data:
   storage-data:

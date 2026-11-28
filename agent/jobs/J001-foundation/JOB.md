@@ -33,7 +33,7 @@ Decisions: `agent/DECISIONS.md` entries 1 to 9.
 | 003 | database-access: settings, engine, database health check | accepted |
 | 004 | migrations: Alembic, first migration (`jobs` table), run at container start | accepted |
 | 005 | storage: S3 client, bucket at startup, storage check | accepted |
-| 006 | frontend-toolchain: Vite, React, TypeScript, Vitest, lock file, test container | planned |
+| 006 | frontend-toolchain: Vite, React, TypeScript, Vitest, lock file, test container | accepted |
 | 007 | status-page: fetch `/api/health`, show backend, database and storage | planned |
 | 008 | frontend-image: nginx runtime, `/api` proxy, `frontend` service | planned |
 | 009 | readme: how to run and test | planned |

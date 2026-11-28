@@ -75,3 +75,8 @@ Append-only. One entry per checkpoint.
 - Learned: on a Windows bind mount Vitest took 48 seconds for one file; inside an image it should be much faster, which is one more reason tests run from the built image and not from a mounted folder.
 - Open point for task 008: the plan (decision 4) serves the frontend with `nginx:1.29-alpine`. The project directive grants pulling images "for Postgres, MinIO and language runtimes"; nginx is none of these. The supervisor already pulled `nginx:1.29-alpine` and `cgr.dev/chainguard/minio:latest` once while checking versions at the start of this session, before noticing the limit of the grant: reported here as a step outside the grant. Nothing was built on them. Ask the owner before writing the spec for task 008.
 - Next: dispatch task 006 attempt 1.
+
+## 2026-11-28T02:42Z  S-20261128-0146
+- Did: dispatched task 006 attempt 1 (coder-default, session ses_coddy006frontendtoolchain, 259 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named; the six exact-content source files and the generated `package-lock.json` are byte-identical to the versions tried in scratch; no byte-order marks; no `node_modules` or `dist` left on the host. Reran the six acceptance commands: all pass (1 test in 2.3 seconds from the image, typecheck clean, build succeeds, default services are still only db, storage, backend). Accepted task 006.
+- Learned: frontend tests take about 2 seconds from the image against 48 from a bind mount.
+- Next: merge task 006, try the status page logic and its tests in scratch (fake fetch, timers), write the spec for task 007.
