@@ -219,3 +219,55 @@ Frontend (all task 006, exact versions in `frontend/package.json`):
 - **New dependencies** (granted by the directive on 2026-11-28): the image `mcr.microsoft.com/playwright:v1.65.1-noble` (a headless browser, used only against the local app) and the npm package `playwright` 1.65.1 in `e2e/package.json` (the library that drives the browser; its version must match the image's).
 - **Seen by the supervisor before the spec was written:** the same walk in Chromium, WebKit and Firefox against a scratch copy, all three passing, and the screenshots read: the layout holds at desktop and at phone width, a sideways phone video plays upright.
 - **Alternatives:** the supervisor's own browser tool (needs a person to choose a browser each time, and leaves nothing repeatable); a browser check inside the frontend's unit tests (no real backend, no real video).
+
+## 28. What the analysis reads, and with what (2026-11-28, J004)
+
+- **Decision:** the analysis reads the video's preview (`previews/{id}.mp4`), not the original, through a presigned URL. It has the same timeline as the original, is already upright and in standard colour, and is at most 1280 pixels and 30 frames per second, so decoding it is several times cheaper. Three readers, each one pass of ffmpeg over the preview:
+  - **Sound levels:** ffmpeg decodes the sound to 16 kHz mono 16-bit samples on its standard output; the backend reads them half a second (8000 samples) at a time and keeps, per window, the level in dB below full scale (from the root mean square) and the spectral flatness (geometric over arithmetic mean of the power spectrum, Hann window). The sound is never held whole. A last window shorter than a quarter of a second is dropped.
+  - **Scene changes:** ffmpeg's `scdet` filter on a copy scaled to 320 pixels wide, threshold 10, only changed frames passed on, their `lavfi.scd.time` and `lavfi.scd.score` printed to a temporary file.
+  - **Speech:** faster-whisper 1.2.1 with the multilingual `base` model (Hugging Face `Systran/faster-whisper-base`, revision `ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66`), int8 on the CPU, voice activity filter on, language detected. The sound is passed as float32 arrays of at most ten minutes each, with times shifted by the chunk's start, so a long video is never held whole. PyAV 19 breaks faster-whisper's own file decoding (`open() got an unexpected keyword argument 'metadata_errors'`); passing arrays avoids that code, and `av` is pinned below 19 so it cannot be hit by accident.
+- **Laughter and cheering have no model of their own.** A window counts as crowd-like when it is at least 6 dB above the video's median level and its spectral flatness is at least 0.1: crowds, applause and laughter are noise-like, speech, music and tones are not (measured on generated sound: pink noise 0.13 to 0.19, speech 0.001 to 0.008, a tone below 0.001). The reason shown says "cheering, applause or laughter", not which.
+- **The model is part of the image.** The model files (about 145 MB) are downloaded once, when the image is built, at the pinned revision, into `/opt/whisper/base`; the app runs with `HF_HUB_OFFLINE=1`. No sound, transcript or request leaves the machine. When the model folder is missing, the analysis goes on without speech.
+- **Measured on this machine (8 CPUs, 4 threads for the model), 5 seconds of generated speech:** `tiny` 4 s, `base` 8 s, `small` 25 s. Whisper works in 30 second windows, so this is roughly 4 times faster than real time for `base` and 1 times for `small`. All three transcribed the sentence correctly; with the activity filter on, 20 seconds of tone and noise gave no text.
+- **Alternatives:** the `small` model (better on noisy speech, but a five minute video would take five minutes); an audio event classifier such as YAMNet or PANNs for laughter and cheering (needs TensorFlow or PyTorch, one to two gigabytes more image and another model download); reading the original (slower, and needs rotation and tone mapping again).
+
+## 29. From signals to ranked candidates (2026-11-28, J004)
+
+- **Decision:** two pure functions in `backend/app/moments.py`. The first turns each signal into events (kind, start, end, strength from 0 to 1, a detail text); the second groups events into candidates, scores and ranks them, and writes the reason.
+- **Events:**
+  - `loud`: windows at least 10 dB above the video's median level and above -45 dB; runs of them joined across gaps of up to 1 second, kept when at least 1 second long. Strength is the run's loudest window above the median, divided by 20, at most 1.
+  - `crowd`: windows that are crowd-like (decision 28) and above -45 dB, joined and kept the same way. Strength 0.8.
+  - `speech`: transcript segments of at least three words, joined across gaps of up to 1.5 seconds. Strength 0.6 when the text has an exclamation mark, else 0.4.
+  - `scene`: each scene change, from the change to 4 seconds later (not past the end). Strength 0.2.
+  - The median makes the thresholds relative to the video itself: a windy beach and a quiet room both have their own normal. The -45 dB floor keeps a nearly silent video from producing loud moments out of nothing.
+- **Candidates:** events sorted by start; an event joins the group before it when it starts no later than 1 second after the group's end. A group becomes a candidate from 1 second before its first start to 1 second after its last end, kept inside the video; shorter than 3 seconds it is widened on both sides to 3; longer than 30 seconds it is cut to 30 around the middle of its strongest event. Score: 1 minus the product, over the kinds present, of (1 minus the strongest event of that kind), so different signals together score higher than one alone. Reason: one sentence per kind, strongest first. At most 12 candidates per video, ranked by score, then by start.
+- **Why rules and not a learned model:** they can be tested with exact numbers, explained in the reason, and run on any CPU in milliseconds. Job 5 adds a vision model on top.
+
+## 30. Data model for moments and transcripts (2026-11-28, J004)
+
+- **`videos` gains** `analysis_status` (null when never analysed, `queued`, `done` or `failed`), `analysis_error` and `transcript_language`. Videos uploaded before job 4 have null and can be analysed from the page.
+- **Table `moments`:** `id` (uuid), `video_id`, `rank` (1 is best), `score`, `reason`, `signals` (JSON list of the events that made it: kind, start, end, strength, detail), `suggested_start_seconds` and `suggested_end_seconds` (as the analysis proposed them, never changed), `start_seconds` and `end_seconds` (as the person adjusted them; equal to the suggestion at first), `status` (`suggested`, `accepted`, `dismissed`), `clip_id` (the clip made when it was accepted), `created_at`, `updated_at`. The database checks the range as for clips.
+- **Table `transcript_segments`:** `id` (bigint identity), `video_id`, `start_seconds`, `end_seconds`, `text`, and `search_vector`, a stored generated column `to_tsvector('simple', text)` with a GIN index. The `simple` configuration does no stemming and so works the same for every language a holiday video may be in.
+- **Why the suggestion is kept beside the adjustment:** the person's decision is what is saved and shown, but job 5 and any later tuning need to know what the analysis proposed.
+- **Alternatives:** candidates as JSON on the video row (no per-candidate decisions or updates); a separate search engine (a fifth service, against decision 7's reasoning).
+
+## 31. The analysis job (2026-11-28, J004)
+
+- **Decision:** a job of the kind `analyse_video` with the video's id. `process_video` queues it in the same transaction in which the video becomes ready, and sets `analysis_status` to `queued`. The handler reads the three signals (no sound readers when the video has no sound), builds the candidates, and in one transaction removes any `suggested` moments and all transcript segments the video already has, inserts the new ones, and sets `analysis_status` to `done`. Its failure handler sets `failed` and the reason; the video itself stays `ready`, and the next job in the queue runs as usual.
+- **Starting it by hand:** `POST /api/videos/{id}/analysis` queues it for a ready video whose analysis is null or `failed` (409 otherwise). This is how the videos uploaded before job 4 get their moments, and how a failed analysis is tried again. Analysing a video a second time once it is `done` is not offered, so a person's decisions are never replaced.
+- **One worker still runs every job** (decision 16). An analysis takes about a quarter of the video's length; exports queued meanwhile wait for it.
+
+## 32. Moments and search API (2026-11-28, J004)
+
+- **Videos:** a video as the API returns it gains `analysis_status` and `analysis_error`.
+- `GET /api/videos/{id}/moments` returns `{"analysis_status", "analysis_error", "items"}`, the items ordered by rank, dismissed ones included. One request gives the page everything it needs to show and to know whether to ask again.
+- `PATCH /api/moments/{id}` with any of `start_seconds`, `end_seconds` and `status` (`suggested` or `dismissed`) saves an adjustment, a dismissal or an undo. The range rules are those of a new clip (decision 24). An accepted moment answers 409: its clip exists.
+- `POST /api/moments/{id}/accept` with `name` and optionally `start_seconds` and `end_seconds` creates the clip and queues its export exactly as `POST /api/clips` does, marks the moment `accepted` with the clip's id, and returns `{"moment", "clip"}` with 201. Nothing is exported before this (owner's decision: the app suggests, a person decides).
+- `GET /api/search?q=...` searches the transcripts with `websearch_to_tsquery('simple', q)` and returns `{"items", "total"}`, each item the video's id and file name, the segment's start and end and its text, best match first, at most `limit` (default 20, at most 100).
+- **Alternatives:** moments under `/api/clips` (a moment is not a clip until accepted); a list endpoint across all videos (nothing needs it before job 6, which lists clips).
+
+## 33. Moments in the page (2026-11-28, J004)
+
+- **Decision:** the video panel shows, under the player, a bar with each candidate that is not dismissed as a block over the video's length; a click on a block moves the player there. Under the editor, a list of the candidates by rank: time range, score out of 100, reason, and the buttons Play, Dismiss (or Restore), two number fields to adjust the start and end with Save, and a name field with Accept that exports the clip. While the analysis is queued the list says so and asks again every 3 seconds; a video never analysed, or whose analysis failed, has a "Find moments" button.
+- **Search:** a search field above the library list. A result shows the file name, the time and the words; a click opens that video's panel with the player at that time.
+- **Alternatives:** draggable handles on the bar (decision 26 gives the reason against them); a separate page for moments (the decision belongs next to the player).
