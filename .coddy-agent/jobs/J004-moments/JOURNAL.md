@@ -137,5 +137,5 @@
 ### Framework feedback
 - The rollover in place gave a new session ID and a reread from disk, but not a fresh context (the tool cannot compact on request), as noted in job 3. The launcher would give one.
 - Twice the coder tool's client hung before starting because its standard input was left open by the supervisor's shell. The `coddy-opencode` skill's coder run command could add `< /dev/null` (or its PowerShell equivalent) to the command line it gives.
-- The checkpoint skill could say that every time in a record is read from a clock; this session wrote estimated times into seven headings before noticing, and corrected them in the journal.
+- The checkpoint skill could say that every time in a record is read from a clock; the first session of this job wrote estimated times into all eleven of its headings, eight of them ahead of the real time, before noticing; the correction is in the journal entry of 17:04Z.
 - A split decided before dispatch changes the task numbers of the rest of the job; the framework does not say whether a split task keeps its ID with a letter or takes the next free number. This job took the next free numbers and recorded each split in `JOB.md`.
