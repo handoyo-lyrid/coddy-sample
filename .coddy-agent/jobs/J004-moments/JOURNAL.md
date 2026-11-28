@@ -124,3 +124,7 @@
 ## 2026-11-28T17:36Z  S-20261128-1715
 - Did: dispatched task 056 attempt 1 (session ses_coddy056readme, 99 seconds, exit 0), report DONE; written through the guide's shell patterns. Reviewed: only `README.md`, the report and the run log; the README is byte for byte the reference (ASCII, LF, one final newline). Reran the seven checks: as expected. Accepted task 056. All 16 tasks of the job are accepted.
 - Next: merge 056; project facts in `AGENTS.md`, the scorecard; then the final check from a fresh clone.
+
+## 2026-11-28T17:37Z  S-20261128-1715
+- Did: merged task 056 (7e13d18). Brought the project facts in `AGENTS.md` up to date (what the app does after job 4, faster-whisper and its model in the image, the test counts and times, the new modules, 33 decisions). Added the job's row and notes to the scorecard in `.coddy-agent/COACHING.md`; the figures come from `.coddy-agent/runs.jsonl` (16 working runs, 2,306 seconds; two hung dispatches, 1,080 seconds) and the reports (eight runs wrote through the shell). A first draft of the notes said "eleven" and "four" from memory; corrected from the files before committing.
+- Next: the final check from a fresh clone.
