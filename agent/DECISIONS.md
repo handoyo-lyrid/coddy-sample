@@ -156,3 +156,10 @@ Frontend (all task 006, exact versions in `frontend/package.json`):
 
 - **Decision:** no router and no new dependency. The app has two views, "Library" and "System status", switched by buttons at the top; the library is the first view. The library asks for the list again every 3 seconds while any video is `uploading` or `processing`.
 - **Upload in the browser:** parts are cut with `File.slice` and sent one after the other with `fetch`; each part is tried up to 3 times. Progress is the share of parts sent.
+
+## 19. Tests have their own database and bucket (2026-11-28, J002)
+
+- **Decision:** the backend tests run in the database `moments_test` and the bucket `moments-test`. `backend/tests/conftest.py` sets `POSTGRES_DB` and `S3_BUCKET` before anything reads the settings, creates the database when it is missing, and its cleanup raises an error if it is ever pointed at another database or bucket.
+- **Why:** tests that write videos clean up by deleting all videos, all jobs and every object in the bucket. Against the application's own data that would delete a person's library, originals included, and a running worker would take jobs the tests had queued. Up to task 018 the tests did run against the application's database and bucket; the library was empty, so nothing was lost.
+- **Checked:** a marker row and a marker object placed in the application's database and bucket are still there after a full test run.
+- **Alternatives:** a second Postgres and a second object store only for tests (two more containers); mocks instead of real services (decision 8 rules that out).

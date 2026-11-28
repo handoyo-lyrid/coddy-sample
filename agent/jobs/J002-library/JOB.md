@@ -35,7 +35,7 @@ Decisions: `agent/DECISIONS.md` entries 13 to 18 (and 7 for the queue table).
 | 016 | media-transform: thumbnail and preview generation | accepted |
 | 017 | process-video: the processing job and the worker loop | accepted |
 | 018 | media-delivery: thumbnail and preview endpoints with range requests | accepted |
-| 019 | test-isolation: tests use their own database and bucket | planned |
+| 019 | test-isolation: tests use their own database and bucket | accepted |
 | 020 | worker-service: `worker` in Compose | planned |
 | 021 | frontend-api: video client and chunked upload | planned |
 | 022 | frontend-library: library page, upload and player | planned |
