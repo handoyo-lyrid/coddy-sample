@@ -35,7 +35,7 @@ Decisions: `agent/DECISIONS.md` entries 1 to 9.
 | 005 | storage: S3 client, bucket at startup, storage check | accepted |
 | 006 | frontend-toolchain: Vite, React, TypeScript, Vitest, lock file, test container | accepted |
 | 007 | status-page: fetch `/api/health`, show backend, database and storage | accepted |
-| 008 | frontend-image: nginx runtime, `/api` proxy, `frontend` service | planned |
+| 008 | frontend-image: nginx runtime, `/api` proxy, `frontend` service | accepted |
 | 009 | readme: how to run and test | planned |
 
 ## Outcome
