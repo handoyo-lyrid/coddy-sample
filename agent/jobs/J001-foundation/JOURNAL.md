@@ -59,3 +59,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 004 attempt 1 (coder-default, session ses_coddy004migrations, 91 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named; the three exact-content files are byte-identical to the versions tried in scratch; no byte-order marks; the migration matches decision 7; the Dockerfile changed in its `CMD` line only. Reran the eight acceptance commands: all pass (11 tests; downgrade leaves only `alembic_version`; after `up --wait` the version is 0001, so the container applied the migration at start; `jobs` is empty; health body exact). Process 1 in the backend container is uvicorn, so `exec` works and stop signals reach it. Accepted task 004.
 - Learned: telling the coder to use its file tool and naming "no byte-order mark" in the spec was enough; no marks this time.
 - Next: merge task 004, check the boto3 error class for an unreachable endpoint in scratch, write the spec for task 005 (storage).
+
+## 2026-11-28T02:21Z  S-20261128-0146
+- Did: merged task 004 into the job branch (fast-forward, 4fd8002). Wrote the spec for task 005 (storage). Added `boto3` to decision 10 and recorded decision 11 (fail at startup when the store is unreachable).
+- Learned: checked in scratch with boto3 1.44.13: an endpoint where nothing listens raises `EndpointConnectionError` at once with `retries={"total_max_attempts": 1}`; the client's base class is `botocore.client.BaseClient`.
+- Next: dispatch task 005 attempt 1.

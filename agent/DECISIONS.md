@@ -88,3 +88,10 @@ Backend:
 - `psycopg[binary]` (task 003): the Postgres driver (psycopg 3), with its prebuilt binary so no compiler is needed in the image.
 - `alembic` (task 003, first used in task 004): database migrations.
 - `pydantic-settings` (task 003): reads configuration from environment variables into typed settings.
+- `boto3` (task 005): the S3 client for the object store. Chosen over the lighter `minio` client because later jobs need presigned multipart uploads, which boto3 supports directly.
+
+## 11. The backend fails to start when the object store is unreachable (2026-11-28, J001)
+
+- **Decision:** the bucket is created in the application's startup code. If the store cannot be reached then, the exception is not caught and the backend does not start. Once running, a store that goes away is reported by `GET /api/health` as a `storage` error with HTTP 503; the backend keeps running.
+- **Why:** Compose starts the backend only after the store is healthy, so a failure at startup means something is really wrong, and a container that refuses to start is easier to notice than a backend that runs without its bucket.
+- **Alternatives:** log and continue (leaves a backend that needs a manual restart to get its bucket); create the bucket from the health check (a GET request with a side effect).
