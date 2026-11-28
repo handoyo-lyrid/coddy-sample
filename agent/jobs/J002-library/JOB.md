@@ -20,7 +20,7 @@ A person can upload videos of several gigabytes from the browser without the bac
 ## Approach
 Backend first, bottom up, each task testable on its own: media probing with ffmpeg, the data model, the job queue, the upload API, the library API, thumbnail and preview generation, the worker that ties them together, media delivery with range requests, the worker service. Then the frontend: API client and upload logic, then the library page. The supervisor verifies the "Done when" list from a fresh clone before closing the job, and uploads a clip through the running system once.
 
-Added on 2026-11-28 by S-20261128-0447: the framework moved to version 0.4 while this job was open. Its new ground rule G19 says undocumented code is not finished, and most backend modules written before it have no doc comments. Tasks 024 to 026 add them, without changing behaviour, and a test keeps every backend module documented from then on. The frontend files written in job 1 get their comments in the frontend tasks. The README task (023) runs last, so it describes the finished job. The job now has 18 tasks: the library page was split into the view itself (022) and the page shell that shows it (027), because together they touch seven files.
+Added on 2026-11-28 by S-20261128-0447: the framework moved to version 0.4 while this job was open. Its new ground rule G19 says undocumented code is not finished, and most backend modules written before it have no doc comments. Tasks 024 to 026 add them, without changing behaviour, and a test keeps every backend module documented from then on. The frontend files written in job 1 get their comments in the frontend tasks. The README task (023) runs last, so it describes the finished job. The job now has 19 tasks (the last documentation task was split in two, 026 and 028, because 31 docstrings are too many for one coder run of nine minutes): the library page was split into the view itself (022) and the page shell that shows it (027), because together they touch seven files.
 
 Decisions: `agent/DECISIONS.md` entries 13 to 19 (and 7 for the queue table).
 
@@ -44,7 +44,8 @@ Decisions: `agent/DECISIONS.md` entries 13 to 19 (and 7 for the queue table).
 | 027 | frontend-shell: two views switched by buttons, status page in its own file, comments in the job 1 frontend files | accepted |
 | 024 | docs-core: document config, db, storage, health and main; a test that every backend module is documented | accepted |
 | 025 | docs-data: document models, schemas and the job queue; comments in the job 1 frontend files | accepted |
-| 026 | docs-api: document the upload and library routes, media functions and test helpers | planned |
+| 026 | docs-api: document the upload and library routes and the clip helpers | planned |
+| 028 | docs-media: document the media functions and the test setup; the documentation test covers everything | planned |
 | 023 | readme: bring the README up to date (runs last) | planned |
 
 ## Outcome
