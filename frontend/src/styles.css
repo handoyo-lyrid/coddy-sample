@@ -266,3 +266,65 @@ nav button[aria-pressed="true"] {
 .clip-list a {
   margin-left: auto;
 }
+
+/* A candidate moment (MomentRow.tsx) */
+
+.moment {
+  padding: 0.5rem 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.moment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.moment-title {
+  font-weight: 600;
+}
+
+.moment-score,
+.moment-state {
+  font-size: 0.9rem;
+}
+
+.moment-reason {
+  margin: 0.25rem 0;
+}
+
+.moment-actions,
+.moment-marks,
+.moment-accept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem 1rem;
+  margin-top: 0.4rem;
+}
+
+.moment-marks label,
+.moment-accept label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+}
+
+.moment-marks input {
+  width: 6rem;
+  font: inherit;
+}
+
+.moment-accept input {
+  font: inherit;
+}
+
+/* A dismissed moment stays in the list, faded, so that it can be restored. */
+.moment[data-state="dismissed"] {
+  opacity: 0.6;
+}
+
+.moment-error {
+  color: #cf222e;
+}
