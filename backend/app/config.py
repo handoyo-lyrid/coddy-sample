@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     postgres_db: str
     postgres_host: str = "db"
     postgres_port: int = 5432
+    rustfs_access_key: str
+    rustfs_secret_key: str
+    s3_endpoint_url: str = "http://storage:9000"
+    s3_bucket: str = "moments"
+    s3_region: str = "us-east-1"
 
     @property
     def database_url(self) -> URL:

@@ -64,3 +64,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 004 into the job branch (fast-forward, 4fd8002). Wrote the spec for task 005 (storage). Added `boto3` to decision 10 and recorded decision 11 (fail at startup when the store is unreachable).
 - Learned: checked in scratch with boto3 1.44.13: an endpoint where nothing listens raises `EndpointConnectionError` at once with `retries={"total_max_attempts": 1}`; the client's base class is `botocore.client.BaseClient`.
 - Next: dispatch task 005 attempt 1.
+
+## 2026-11-28T02:30Z  S-20261128-0146
+- Did: dispatched task 005 attempt 1 (coder-default, session ses_coddy005storage, 357 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named, no byte-order marks, existing pins unchanged, 7 new pins. Reran the six acceptance commands: all pass (18 tests, health body exact with both checks). Extra checks: with the `storage` container stopped the endpoint returns 503 and `EndpointConnectionError` for storage while the database stays ok; the tests leave no bucket or object behind (only `moments`, 0 objects); and under a second Compose project name with fresh volumes, `up -d --wait` exits 0 and the health endpoint is ok, so startup alone creates the bucket. Removed that second project and its volumes. Accepted task 005.
+- Learned: the coder took 6 minutes here, two thirds of the 9 minute limit, part of it spent recovering from its own shell-based file edits. Keep frontend tasks smaller: the frontend work is now three tasks (toolchain, status page, image) and the README is task 009.
+- Next: merge task 005, try the frontend toolchain in scratch, write the spec for task 006.

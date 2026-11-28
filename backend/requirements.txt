@@ -9,6 +9,12 @@ anyio==4.16.0
     #   fastapi
     #   httpx2
     #   starlette
+boto3==1.44.13
+    # via -r requirements.in
+botocore==1.44.13
+    # via
+    #   boto3
+    #   s3transfer
 click==8.5.1
     # via uvicorn
 fastapi==0.165.0
@@ -27,6 +33,10 @@ idna==3.20
     #   httpx2
 iniconfig==2.3.1
     # via pytest
+jmespath==1.1.0
+    # via
+    #   boto3
+    #   botocore
 mako==1.4.3
     # via alembic
 markupsafe==3.0.4
@@ -53,8 +63,14 @@ pygments==2.21.0
     # via pytest
 pytest==9.2.0
     # via -r requirements.in
+python-dateutil==2.9.0.post0
+    # via botocore
 python-dotenv==1.2.4
     # via pydantic-settings
+s3transfer==0.19.3
+    # via boto3
+six==1.17.0
+    # via python-dateutil
 sqlalchemy==2.1.9
     # via
     #   -r requirements.in
@@ -81,5 +97,7 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+urllib3==2.8.0
+    # via botocore
 uvicorn==0.54.0
     # via -r requirements.in

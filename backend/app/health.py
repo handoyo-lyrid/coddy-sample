@@ -1,8 +1,9 @@
 from collections.abc import Callable
 
 from app.db import check_database
+from app.storage import check_storage
 
-CHECKS: dict[str, Callable[[], None]] = {"database": check_database}
+CHECKS: dict[str, Callable[[], None]] = {"database": check_database, "storage": check_storage}
 
 
 def run_checks() -> dict[str, dict[str, str]]:

@@ -32,10 +32,11 @@ Decisions: `agent/DECISIONS.md` entries 1 to 9.
 | 002 | backend-skeleton: FastAPI app, image, lock file, `/api/health` | accepted |
 | 003 | database-access: settings, engine, database health check | accepted |
 | 004 | migrations: Alembic, first migration (`jobs` table), run at container start | accepted |
-| 005 | storage: S3 client, bucket at startup, storage check | planned |
-| 006 | frontend-app: Vite, React and TypeScript status page with tests | planned |
-| 007 | frontend-image: nginx image, `/api` proxy, compose services | planned |
-| 008 | readme: how to run and test | planned |
+| 005 | storage: S3 client, bucket at startup, storage check | accepted |
+| 006 | frontend-toolchain: Vite, React, TypeScript, Vitest, lock file, test container | planned |
+| 007 | status-page: fetch `/api/health`, show backend, database and storage | planned |
+| 008 | frontend-image: nginx runtime, `/api` proxy, `frontend` service | planned |
+| 009 | readme: how to run and test | planned |
 
 ## Outcome
 Not closed yet.

@@ -1,9 +1,20 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from app import health
+from app.storage import ensure_bucket
 
-app = FastAPI(title="Moments")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    ensure_bucket()
+    yield
+
+
+app = FastAPI(title="Moments", lifespan=lifespan)
 
 
 @app.get("/api/health")
