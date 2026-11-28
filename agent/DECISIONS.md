@@ -163,3 +163,10 @@ Frontend (all task 006, exact versions in `frontend/package.json`):
 - **Why:** tests that write videos clean up by deleting all videos, all jobs and every object in the bucket. Against the application's own data that would delete a person's library, originals included, and a running worker would take jobs the tests had queued. Up to task 018 the tests did run against the application's database and bucket; the library was empty, so nothing was lost.
 - **Checked:** a marker row and a marker object placed in the application's database and bucket are still there after a full test run.
 - **Alternatives:** a second Postgres and a second object store only for tests (two more containers); mocks instead of real services (decision 8 rules that out).
+
+## 20. Frontend client for the videos API (2026-11-28, J002; extends decision 18)
+
+- **Decision:** one module, `frontend/src/videos.ts`, holds the video type and every call to the videos API; each function takes the fetch function as a parameter, as `health.ts` does. The library asks for the newest 200 videos (the API's largest page) and shows the total; paging through more is left for later.
+- **Upload rules:** an empty file is refused in the browser. A part is tried up to 3 times; a network failure or a 5xx answer is tried again, a 4xx answer is not, because the request itself is wrong. When a part or the final step fails for good, the browser cancels the unfinished upload on the server and reports the original error.
+- **Why cancel:** an abandoned upload would leave stored parts that nothing ever removes and a row in the library that says `uploading` for ever. If the server cannot be reached at all, the cancel request fails too and that row stays; cleaning up stale uploads on the server is not part of this job.
+- **Alternatives:** resuming an interrupted upload (the API could support it: it knows which parts it has; more state in the browser than this job needs); sending parts in parallel (faster on a network, no gain on localhost, and it holds several parts in memory).
