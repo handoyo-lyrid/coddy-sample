@@ -30,3 +30,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 011 attempt 1 (coder-default, session ses_coddy011videomodel, 140 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the five files the spec named; `models.py` and `test_models.py` are identical to the spec; the migration and the session helpers the coder wrote are the same as the reference tried in scratch; in `test_migrations.py` only the one assertion and its two imports changed (the imports sit above the others, which is harmless). No byte-order marks. Reran the five acceptance commands: build exit 0, 32 passed, downgrade to 0001 and upgrade to head exit 0, `0002 (head)`. Accepted task 011.
 - Learned: nothing new.
 - Next: merge task 011, try the job queue functions in the scratch copy, write the spec for task 012.
+
+## 2026-11-28T03:49Z  S-20261128-0323
+- Did: merged task 011 into the job branch (ed7d642). Tried reference queue functions and their tests in the scratch copy: 45 backend tests pass (32 existing, 13 new), including one where a row locked by another transaction is skipped. Wrote the spec for task 012: the test file given complete, the five functions specified by behaviour, with who commits stated for each.
+- Learned: decided that `enqueue` leaves the commit to its caller (so a video and its job are written together) while `claim`, `succeed`, `fail` and `requeue_running` commit themselves. Tests that commit rows clean the `jobs` table before and after each test.
+- Next: dispatch task 012-job-queue attempt 1.
