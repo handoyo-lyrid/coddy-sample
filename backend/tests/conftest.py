@@ -1,3 +1,5 @@
+"""The setup all backend tests share: their own database and bucket, the migrations, and emptying the
+library between tests."""
 import os
 
 # Tests never touch the application's own data. These two lines must stay above every
@@ -32,6 +34,11 @@ def require_test_targets() -> None:
 
 @pytest.fixture(scope="session", autouse=True)
 def test_database() -> None:
+    """Create the tests' database if it does not exist, once per test run.
+
+    It connects to the maintenance database postgres in autocommit mode, because CREATE DATABASE cannot
+    run inside a transaction.
+    """
     require_test_targets()
     admin = sqlalchemy.create_engine(get_settings().database_url.set(database="postgres"), isolation_level="AUTOCOMMIT")
     with admin.connect() as connection:
@@ -45,15 +52,23 @@ def test_database() -> None:
 
 @pytest.fixture(scope="session", autouse=True)
 def apply_migrations(test_database: None) -> None:
+    """Bring the tests' database to the newest migration, once per test run."""
     command.upgrade(Config("alembic.ini"), "head")
 
 
 @pytest.fixture(scope="session", autouse=True)
 def prepare_storage(test_database: None) -> None:
+    """Create the tests' bucket if it does not exist, once per test run."""
     ensure_bucket()
 
 
 def _empty_library() -> None:
+    """Delete every job, every video, every stored object and every unfinished upload in the tests'
+    database and bucket.
+
+    It first makes sure the settings point at the tests' database and bucket and raises RuntimeError
+    otherwise, so it can never delete the application's data.
+    """
     require_test_targets()
     with get_engine().begin() as connection:
         connection.execute(sqlalchemy.text("DELETE FROM jobs"))

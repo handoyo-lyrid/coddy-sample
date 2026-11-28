@@ -1,18 +1,37 @@
+"""Reads the facts about a video with ffprobe and makes its thumbnail and its preview with ffmpeg.
+
+The source is always a path or a URL that ffmpeg reads by itself, so a video is never loaded into
+this program's memory.
+"""
 import json
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+# Transfer characteristics that mean HDR: smpte2084 is PQ, used by HDR10 and Dolby Vision;
+# arib-std-b67 is HLG, which phones record.
 HDR_TRANSFERS = {"smpte2084", "arib-std-b67"}
 
 
 class MediaError(Exception):
+    """Raised when a file is not a usable video: ffprobe cannot read it, or it has no video stream,
+    or no duration.
+
+    Trying again cannot help, so the worker does not retry a job that fails with it.
+    """
     pass
 
 
 @dataclass(frozen=True)
 class MediaInfo:
+    """What probing found out about a video.
+
+    width and height are the picture as it is shown, with the rotation already applied. rotation is the
+    rotation the file asks for, in degrees from 0 to 359. video_codec is ffprobe's name for the codec,
+    such as h264 or hevc. frame_rate is the average number of frames per second, or None when it is
+    not known. recorded_at is the creation time from the file's metadata, or None when it has none.
+    """
     duration_seconds: float
     width: int
     height: int
@@ -25,6 +44,10 @@ class MediaInfo:
 
 
 def _number(value: object) -> float | None:
+    """Convert a value from ffprobe, which writes numbers as text such as "3.000000", to a float.
+
+    Return None when it is missing or not a number.
+    """
     if value is None:
         return None
     try:
@@ -34,6 +57,11 @@ def _number(value: object) -> float | None:
 
 
 def _frame_rate(value: object) -> float | None:
+    """Convert a frame rate that ffprobe writes as a fraction, such as "30000/1001", to frames per
+    second.
+
+    Return None when it is missing, not a fraction, or zero.
+    """
     if not isinstance(value, str):
         return None
     try:
@@ -48,6 +76,11 @@ def _frame_rate(value: object) -> float | None:
 
 
 def _rotation(video: dict, tags: dict) -> int:
+    """Return the rotation of the video stream in degrees, from 0 to 359.
+
+    Newer files carry it in the stream's side data and older ones in a rotate tag; the side data wins.
+    Return 0 when neither says anything usable.
+    """
     side_data_list = video.get("side_data_list")
     if isinstance(side_data_list, list):
         for item in side_data_list:
@@ -66,6 +99,11 @@ def _rotation(video: dict, tags: dict) -> int:
 
 
 def _recorded_at(format_data: dict) -> datetime | None:
+    """Return the recording time from the container's tags: creation_time, or Apple's
+    com.apple.quicktime.creationdate.
+
+    A time without a zone is taken as UTC. Return None when no tag has a time that can be read.
+    """
     raw_tags = format_data.get("tags")
     if not isinstance(raw_tags, dict):
         return None
@@ -85,6 +123,12 @@ def _recorded_at(format_data: dict) -> datetime | None:
 
 
 def probe(source: str) -> MediaInfo:
+    """Read the facts about the video at source, a path or a URL, with ffprobe.
+
+    It uses the first video stream that is not a cover picture.
+    Raises MediaError when ffprobe fails or runs longer than 120 seconds, and when the file has no video
+    stream or no duration.
+    """
     try:
         result = subprocess.run(
             ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", source],
@@ -157,13 +201,19 @@ def probe(source: str) -> MediaInfo:
         recorded_at=_recorded_at(format_data),
     )
 
+# The start of every ffmpeg command: never read from the keyboard, print only errors,
+# overwrite the output file.
 FFMPEG = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y"]
+# The filters that turn HDR into standard colour (BT.709). Without them an HDR video
+# looks grey and washed out in a browser.
 TONE_MAP = (
     "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,"
     "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv"
 )
+# The longer side of the thumbnail and of the preview, in pixels. A smaller original is not enlarged.
 THUMBNAIL_LONG_SIDE = 640
 PREVIEW_LONG_SIDE = 1280
+# The preview has a constant frame rate of at most this many frames per second.
 PREVIEW_MAX_FRAME_RATE = 30.0
 
 

@@ -26,3 +26,4 @@
 {"at":"2026-11-28T05:37:33Z","task":"024-docs-core","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy024docscore","exit":0,"seconds":254}
 {"at":"2026-11-28T05:45:50Z","task":"025-docs-data","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy025docsdata","exit":0,"seconds":312}
 {"at":"2026-11-28T05:54:44Z","task":"026-docs-api","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy026docsapi","exit":0,"seconds":253}
+{"at":"2026-11-28T06:02:18Z","task":"028-docs-media","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy028docsmedia","exit":0,"seconds":392}

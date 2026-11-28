@@ -7,13 +7,6 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
-# Files that are not documented yet. Later tasks take names out of this set until it is empty.
-# Never add a name to it: new code is documented when it is written.
-NOT_YET_DOCUMENTED = {
-    "app/media.py",
-    "tests/conftest.py",
-}
-
 
 def checked_files() -> list[str]:
     """Return the files that must be documented, as paths relative to the backend folder.
@@ -21,19 +14,21 @@ def checked_files() -> list[str]:
     These are every module of the application that is not empty, and the two helper modules of the
     tests. Test files themselves are not checked: a test's name says what it tests.
     """
-    names = [f"app/{path.name}" for path in sorted((BACKEND_DIR / "app").glob("*.py")) if path.stat().st_size > 0]
-    names += ["tests/clips.py", "tests/conftest.py"]
-    return [name for name in names if name not in NOT_YET_DOCUMENTED]
+    app_files = sorted((BACKEND_DIR / "app").glob("*.py"))
+    names = [f"app/{path.name}" for path in app_files if path.stat().st_size > 0]
+    return names + ["tests/clips.py", "tests/conftest.py"]
 
 
 def undocumented(name: str) -> list[str]:
-    """Return one line for the module and for each class and function in the file that has no docstring."""
+    """Return one line for the module and for each class and function in the file without a docstring."""
     tree = ast.parse((BACKEND_DIR / name).read_text(encoding="utf-8"))
     missing = []
     if ast.get_docstring(tree) is None:
         missing.append(f"{name}: the module itself")
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and ast.get_docstring(node) is None:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if ast.get_docstring(node) is None:
             missing.append(f"{name}:{node.lineno}: {node.name}")
     return missing
 
@@ -48,4 +43,4 @@ def test_the_check_looks_at_the_application() -> None:
     files = checked_files()
     assert "app/main.py" in files
     assert "app/worker.py" in files
-    assert len(files) >= 8
+    assert len(files) >= 15
