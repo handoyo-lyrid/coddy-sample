@@ -27,6 +27,11 @@ class VideoOut(BaseModel):
     preview_url: str | None
 
 
+class VideoList(BaseModel):
+    items: list[VideoOut]
+    total: int
+
+
 class UploadStarted(BaseModel):
     video: VideoOut
     part_size: int

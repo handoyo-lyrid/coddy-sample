@@ -65,3 +65,8 @@ Append-only. One entry per checkpoint.
 - Did: merged task 014 into the job branch (c976b4e). Tried reference list and read routes with 11 tests in the scratch copy: 72 backend tests pass. Wrote the spec for task 015: the test file given complete, the two routes specified with their signatures.
 - Learned: timestamps come out of the API as `2026-07-01T12:01:00Z`. Because the coder's file tool failed in the last run, the spec now allows writing through the shell as a fallback, with a byte check afterwards, and still forbids using git on files.
 - Next: dispatch task 015-library-api attempt 1.
+
+## 2026-11-28T04:09Z  S-20261128-0323
+- Did: dispatched task 015 attempt 1 (coder-default, session ses_coddy015libraryapi, 131 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the three files the spec named; the test file is identical to the spec; `schemas.py` gained only `VideoList`; `videos.py` gained two imports and the two routes, with the count done in the database and the paging in the query. No byte-order marks. Reran the three acceptance commands: build exit 0, 72 passed, `videos` empty afterwards. Accepted task 015.
+- Learned: the coder again had no working file tool and wrote through the shell with byte checks, as the spec now allows. Clean result.
+- Next: merge task 015, try thumbnail and preview generation in the scratch copy, write the spec for task 016.

@@ -2,15 +2,16 @@ import re
 import uuid
 
 from botocore.exceptions import ClientError
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import jobqueue
 from app.config import get_settings
 from app.db import get_session, get_session_factory
 from app.models import Video
-from app.schemas import VideoCreate, VideoOut, UploadStarted, video_to_out
+from app.schemas import VideoCreate, VideoList, VideoOut, UploadStarted, video_to_out
 from app.storage import get_s3_client
 
 MAX_PARTS = 10000
@@ -169,3 +170,21 @@ def cancel_upload(video_id: uuid.UUID, session: Session = Depends(get_session)) 
     session.delete(video)
     session.commit()
     return Response(status_code=204)
+
+
+@router.get("")
+def list_videos(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    session: Session = Depends(get_session),
+) -> VideoList:
+    total = session.scalar(select(func.count()).select_from(Video))
+    videos = session.scalars(
+        select(Video).order_by(Video.created_at.desc(), Video.id.asc()).limit(limit).offset(offset)
+    ).all()
+    return VideoList(items=[video_to_out(video) for video in videos], total=total)
+
+
+@router.get("/{video_id}")
+def get_video(video_id: uuid.UUID, session: Session = Depends(get_session)) -> VideoOut:
+    return video_to_out(get_video_or_404(session, video_id))
