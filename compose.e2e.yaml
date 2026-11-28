@@ -1,0 +1,48 @@
+# The page check. Used together with compose.yaml, under a project name of its own:
+#
+#   docker compose -p moments-e2e -f compose.yaml -f compose.e2e.yaml run --build --rm page-check
+#   docker compose -p moments-e2e -f compose.yaml -f compose.e2e.yaml down -v
+#
+# The project name gives the check its own database and object storage, so it never touches the
+# videos of the real app. The second command throws that copy away.
+
+services:
+  # No ports on the host: the check reaches the app inside Docker, and the real app may be running.
+  backend:
+    ports: !reset []
+
+  frontend:
+    ports: !reset []
+
+  # Makes the two test videos with the helpers of the backend tests. It runs as root because a
+  # fresh volume belongs to root.
+  e2e-clips:
+    build: ./backend
+    user: "0"
+    command:
+      - python
+      - -c
+      - |
+        from pathlib import Path
+        from tests.clips import make_phone_clip, make_plain_clip
+        make_plain_clip(Path("/clips/plain.mp4"), seconds=6)
+        make_phone_clip(Path("/clips/phone.mov"), seconds=4)
+    volumes:
+      - e2e-clips:/clips
+
+  # The browser. Screenshots and the downloaded clips land in e2e/out on the host.
+  page-check:
+    build: ./e2e
+    depends_on:
+      frontend:
+        condition: service_healthy
+      worker:
+        condition: service_started
+      e2e-clips:
+        condition: service_completed_successfully
+    volumes:
+      - e2e-clips:/clips:ro
+      - ./e2e/out:/e2e/out
+
+volumes:
+  e2e-clips:

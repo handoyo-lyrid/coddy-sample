@@ -105,6 +105,14 @@ services:
       - ./frontend:/app
     command: ["npm", "install", "--package-lock-only", "--no-audit", "--no-fund"]
 
+  e2e-lock:
+    profiles: ["tools"]
+    image: node:24-slim
+    working_dir: /e2e
+    volumes:
+      - ./e2e:/e2e
+    command: ["npm", "install", "--package-lock-only", "--no-audit", "--no-fund"]
+
 volumes:
   db-data:
   storage-data:
