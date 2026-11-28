@@ -20,6 +20,7 @@ What makes specs succeed here. Update when you learn something, and remove what 
 - A limit such as "lines are at most 110 characters" must also hold for the files the spec gives complete; the coder notices the contradiction (task 024) and has to guess which instruction wins.
 - Do not put `docker compose up` into acceptance commands while the owner's copy is in use: it recreates their backend and worker from the new image in the middle of their uploads. `docker compose build` and `docker compose run --rm ...` leave running containers alone. Check a running system in a scratch copy under another project name instead.
 - The full backend suite takes one and a half minutes on an idle machine and three and a half when the owner's worker is busy. Give the coder the build and the test files of its task as acceptance commands; the supervisor runs the full suite in review. A coder run that includes the full suite came within 90 seconds of the nine minute limit (task 029).
+- When a spec fixes an order or a choice, give the reason in the spec. The coder writes a comment for it either way, and without the reason it makes one up (task 035: a comment claimed the backend checks a clip's length before its name). Reasons in comments are claims: check them in review.
 - In review, check the bytes of every changed file (byte-order mark, carriage returns, non-ASCII, final newline). The coder's file tool sometimes fails and it falls back to the shell.
 
 ## What needs more than the default
