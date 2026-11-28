@@ -27,7 +27,7 @@ Decisions: `agent/DECISIONS.md` entries 23 to 26. The queue, the worker, the med
 |---|---|---|
 | 029 | clip-model: `Clip` model and the `clips` table | accepted |
 | 030 | clip-cut: `make_clip`, an exact cut as a phone-friendly MP4 | accepted |
-| 031 | clip-api: create, list and get clips | planned |
+| 031 | clip-api: create, list and get clips | accepted |
 | 032 | clip-export: the export job and its end-to-end test | planned |
 | 033 | clip-file: serve and download an exported clip | planned |
 | 034 | frontend-clips-api: client for the clips API | planned |

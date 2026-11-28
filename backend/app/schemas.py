@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from app.models import Video
+from app.models import Clip, Video
 
 
 class VideoCreate(BaseModel):
@@ -75,4 +75,71 @@ def video_to_out(video: Video) -> VideoOut:
         error=video.error,
         thumbnail_url=f"/api/videos/{video.id}/thumbnail" if ready and video.thumbnail_key else None,
         preview_url=f"/api/videos/{video.id}/preview" if ready and video.preview_key else None,
+    )
+
+
+class ClipCreate(BaseModel):
+    """The body of `POST /api/clips`.
+
+    The video to cut from, the name of the moment (1 to 200 characters), and where the clip starts and
+    ends, in seconds from the beginning of the video.
+    """
+
+    video_id: uuid.UUID
+    name: str = Field(min_length=1, max_length=200)
+    start_seconds: float = Field(ge=0, allow_inf_nan=False)
+    end_seconds: float = Field(gt=0, allow_inf_nan=False)
+
+
+class ClipOut(BaseModel):
+    """A clip as the API returns it.
+
+    `duration_seconds`, `width`, `height` and `size_bytes` describe the exported file and are null until
+    the clip is ready. `error` is only set for a failed clip. `file_url` is the path of the exported
+    file under `/api/clips/` and is only set for a ready clip.
+    """
+
+    id: uuid.UUID
+    video_id: uuid.UUID
+    name: str
+    start_seconds: float
+    end_seconds: float
+    status: str
+    duration_seconds: float | None
+    width: int | None
+    height: int | None
+    size_bytes: int | None
+    error: str | None
+    created_at: datetime
+    file_url: str | None
+
+
+class ClipList(BaseModel):
+    """One page of clips: the clips on it, and the number of clips that match the request."""
+
+    items: list[ClipOut]
+    total: int
+
+
+def clip_to_out(clip: Clip) -> ClipOut:
+    """Convert a database row into the shape the API returns.
+
+    The file URL is set only when the clip is ready and its file exists, so a client never gets a link
+    that would answer 404.
+    """
+    ready = clip.status == "ready"
+    return ClipOut(
+        id=clip.id,
+        video_id=clip.video_id,
+        name=clip.name,
+        start_seconds=clip.start_seconds,
+        end_seconds=clip.end_seconds,
+        status=clip.status,
+        duration_seconds=clip.duration_seconds,
+        width=clip.width,
+        height=clip.height,
+        size_bytes=clip.size_bytes,
+        error=clip.error,
+        created_at=clip.created_at,
+        file_url=f"/api/clips/{clip.id}/file" if ready and clip.export_key else None,
     )
