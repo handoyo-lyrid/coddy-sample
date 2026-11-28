@@ -39,3 +39,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 002 attempt 1 (coder-default, session ses_coddy002backendskeleton, 172 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named, plus a trailing newline added at the end of `compose.yaml` (harmless, kept). Regenerated the lock file myself: identical. Reran all eight acceptance commands: all pass (3 tests pass, `up --wait` exit 0, health body exact, port 127.0.0.1:8000, uid 10001). Also checked from the host: `GET http://127.0.0.1:8000/api/health` returns 200. Accepted task 002.
 - Learned: the coder wrote its report with PowerShell first, corrupted it, noticed and rewrote it with its file tool. Its shell on this machine is PowerShell, so acceptance commands must stay free of shell-specific quoting. Split the planned database task in two (access, then migrations) to keep each near five files; the task table in `JOB.md` is renumbered for tasks not yet specified.
 - Next: merge task 002 into the job branch, write the spec for task 003 (database access).
+
+## 2026-11-28T02:10Z  S-20261128-0146
+- Did: merged task 002 into the job branch (fast-forward, fdbd2a9). Wrote the spec for task 003 (settings, engine, `database` health check, three tests including the unreachable case). Added its four dependencies to decision 10.
+- Learned: nothing new.
+- Next: dispatch task 003 attempt 1.

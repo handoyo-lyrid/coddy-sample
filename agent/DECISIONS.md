@@ -84,3 +84,7 @@ Backend:
 - `pytest` (task 002): the test runner.
 - `httpx2` (task 002): required by FastAPI's test client. Starlette 1.10 deprecates plain `httpx` for this and names `httpx2` as the replacement.
 - `pip-tools` 7.7.0 (task 002): used only inside the `backend-lock` helper container to generate the lock file. Not installed in the backend image.
+- `sqlalchemy` (task 003): database access and, later, the data model.
+- `psycopg[binary]` (task 003): the Postgres driver (psycopg 3), with its prebuilt binary so no compiler is needed in the image.
+- `alembic` (task 003, first used in task 004): database migrations.
+- `pydantic-settings` (task 003): reads configuration from environment variables into typed settings.
