@@ -33,7 +33,7 @@ Decisions: `agent/DECISIONS.md` entries 13 to 18 (and 7 for the queue table).
 | 014 | upload-parts: send parts, complete, cancel | accepted |
 | 015 | library-api: list and get videos | accepted |
 | 016 | media-transform: thumbnail and preview generation | accepted |
-| 017 | process-video: the processing job and the worker loop | planned |
+| 017 | process-video: the processing job and the worker loop | accepted |
 | 018 | media-delivery: thumbnail and preview endpoints with range requests | planned |
 | 019 | worker-service: `worker` in Compose | planned |
 | 020 | frontend-api: video client and chunked upload | planned |
