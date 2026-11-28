@@ -170,3 +170,10 @@ Frontend (all task 006, exact versions in `frontend/package.json`):
 - **Upload rules:** an empty file is refused in the browser. A part is tried up to 3 times; a network failure or a 5xx answer is tried again, a 4xx answer is not, because the request itself is wrong. When a part or the final step fails for good, the browser cancels the unfinished upload on the server and reports the original error.
 - **Why cancel:** an abandoned upload would leave stored parts that nothing ever removes and a row in the library that says `uploading` for ever. If the server cannot be reached at all, the cancel request fails too and that row stays; cleaning up stale uploads on the server is not part of this job.
 - **Alternatives:** resuming an interrupted upload (the API could support it: it knows which parts it has; more state in the browser than this job needs); sending parts in parallel (faster on a network, no gain on localhost, and it holds several parts in memory).
+
+## 21. The library view (2026-11-28, J002; refines decision 18)
+
+- **Decision:** the library is one component, `Library`, that gets its two API functions as props. It asks for the list again every 3 seconds only while a video is `processing`, not while one is `uploading`: an upload done by this page ends with a new list anyway, and an abandoned upload never changes, so polling for it would never stop. Decision 18 said "uploading or processing".
+- **Several files:** uploaded one after the other, each with its own progress line. A failed upload stays on the page with its reason and the next file goes ahead.
+- **What a row shows:** thumbnail, file name, a line of facts (length, picture size, file size, recording date as far as known) and, unless the video is ready, its state or the reason it failed. Only a ready video has a play button. The player is one `<video controls>` with the preview and the thumbnail as poster.
+- **Left out on purpose:** removing an abandoned upload from the list, paging beyond the newest 200 videos, and deleting a video (originals are never deleted).
