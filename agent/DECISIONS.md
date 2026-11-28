@@ -183,3 +183,30 @@ Frontend (all task 006, exact versions in `frontend/package.json`):
 - **Decision:** `App` is a shell with the product name, two buttons and both views. Both views stay mounted; the one not chosen is hidden with the `hidden` attribute. The views come in as props with the real components as defaults.
 - **Why:** an upload of several gigabytes takes minutes. If the library were unmounted while a person looks at the status view, its progress lines would be gone and the list would not be loaded again when the upload ends. The status view keeps asking for the health check every 10 seconds while hidden, which costs nothing on localhost.
 - **Alternatives:** unmounting the hidden view (loses upload state); moving upload state up into the shell (more code for the same effect); a router (a dependency for two views).
+
+## 23. Clips: data model (2026-11-28, J003)
+
+- **Decision:** a table `clips`, one row per clip a person asked for: `id` (uuid), `video_id` (the video it is cut from), `name`, `start_seconds`, `end_seconds`, `status` (`processing`, `ready`, `failed`), `export_key` (the object key of the exported file, `clips/{id}.mp4`), the facts read from the exported file (`duration_seconds`, `width`, `height`, `size_bytes`), `error`, `created_at`, `updated_at`. The database checks that the start is not negative and the end is after the start.
+- **Why a table of its own:** a clip is a person's decision (where it starts and ends, what it is called) plus a new file. The original is only read. Job 6 will list clips across videos to build a reel.
+- **Alternatives:** clips as a JSON list on the video row (no queries across videos); a separate table for exported files, so one clip could have several exports (not needed until job 6 asks for a second shape).
+
+## 24. Clips API (2026-11-28, J003)
+
+- **Decision:** `POST /api/clips` with `video_id`, `name`, `start_seconds`, `end_seconds` creates the clip with status `processing` and queues its export in the same transaction. `GET /api/clips` lists clips, newest first, as `{"items", "total"}`, with `limit`, `offset` and an optional `video_id`. `GET /api/clips/{id}` returns one. `GET /api/clips/{id}/file` streams the exported MP4 with byte ranges; with `download=true` it is sent as an attachment named after the clip.
+- **Rules for a new clip:** the video must be `ready` (409 otherwise). The name is trimmed and must be 1 to 200 characters. The start must be inside the video. An end past the video's end is moved to the end, because a person marks positions on the preview, whose length can differ from the original's by a frame. The clip must then be at least half a second long. Violations answer 422 with a plain sentence.
+- **Left out on purpose:** renaming, changing and deleting a clip. A wrong cut is replaced by making another one.
+
+## 25. Exporting a clip (2026-11-28, J003)
+
+- **Decision:** a job of the kind `export_clip` with the clip's id. The existing worker runs it. ffmpeg reads the original through a presigned URL, seeks to the start, and encodes the wanted length anew.
+- **Why encode anew:** copying the streams can only cut at key frames, which in phone footage are seconds apart; the job asks for half a second. Encoding gives a cut on the exact frame.
+- **The file:** MP4 with H.264 (high profile, 8-bit 4:2:0, CRF 20), at most 1920 pixels on the longer side and at most 60 frames per second at a constant rate, AAC stereo at 160 kbit/s when the original has sound, the index at the front (`faststart`). HDR is tone-mapped to standard colour and rotation is applied, as for previews. This is what phones and messaging apps play without converting.
+- **Metadata is removed** from the exported file. A phone's original can carry the place it was recorded; a clip is made to be passed on.
+- **After the export** the file is probed and its real length, picture size and size in bytes are stored with the clip. A file that cannot be cut marks the clip `failed` with the reason.
+- **Alternatives:** cutting the preview instead of the original (faster, but a 1280 pixel preview at 30 frames is not what a person wants to share); stream copy (see above); keeping the original's codec (HEVC clips do not play everywhere).
+
+## 26. Clips in the page (2026-11-28, J003)
+
+- **Decision:** the player becomes a panel of its own (`VideoPanel`): the video, under it the clip editor, under that the clips of this video. In the editor "Set start" and "Set end" take the player's current position; two number fields allow correcting them by tenths of a second; a bar shows the marked part of the video's length; a name field and "Export clip" send it. The list shows each clip's name, range, state and, when ready, a download link; it asks again every 3 seconds while a clip is being exported.
+- **Why buttons and a bar, not draggable handles:** the player's own controls already move through the video precisely, with the picture to judge by. Draggable handles would be a second, worse way to do the same thing, and much more code.
+- **Checked in a real browser:** the directive now grants a headless browser image. A scripted check walks through upload, play and cut and saves screenshots (task 037).
