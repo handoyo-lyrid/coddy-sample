@@ -86,3 +86,8 @@ Append-only. One entry per checkpoint.
 - Learned: in the Vitest jsdom environment the global `Response` is available for a fake fetch; `vi.useFakeTimers()` with `await act(async () => { await vi.advanceTimersByTimeAsync(10000) })` drives the 10 second refresh reliably.
 - Decided (small, recorded here, not a DECISIONS entry): the page refreshes every 10 seconds and has a "Check again" button; state is always written as text (OK, Error, Unknown) so colour is never the only signal.
 - Next: dispatch task 007 attempt 1.
+
+## 2026-11-28T02:46Z  S-20261128-0146
+- Did: dispatched task 007 attempt 1 (coder-default, session ses_coddy007statuspage, 77 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named; both test files are byte-identical to the spec's content (nothing weakened, G13); `styles.css` matches the spec; `health.ts` and `App.tsx` are the coder's own and implement the specified behaviour with no `any`. Reran the four acceptance commands: all pass (12 tests in 2.6 seconds, typecheck clean, build succeeds). Accepted task 007.
+- Learned: giving the tests complete and the implementation by behaviour worked on the first attempt.
+- Next: merge task 007. Ask the owner about the nginx image before writing the spec for task 008.
