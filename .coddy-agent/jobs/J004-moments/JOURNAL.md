@@ -116,3 +116,7 @@
 ## 2026-11-28T17:33Z  S-20261128-1715
 - Did: dispatched task 055 attempt 1 (session ses_coddy055pagecheck, 34 seconds, exit 0), report DONE. Reviewed: only the two named files, the report and the run log; both byte for byte the reference. Reran the three acceptance commands (as expected) and the page check itself from the project folder: `PAGE CHECK PASSED`, same three moments, the search opened the video at 2.8; removed its copy with `down -v`, nothing of `moments-e2e` left. Accepted task 055.
 - Next: merge 055; the README (056).
+
+## 2026-11-28T17:34Z  S-20261128-1715
+- Did: merged task 055 (2a0f8af). Wrote the README changes in the scratch copy (a new section "Suggested moments" with the search, the five new routes, the two settings, the counts 332 and 139, the image size 1.8 GB from `docker images`, the longer page check) and the spec for task 056 with the eleven replacements given exactly.
+- Next: dispatch task 056-readme attempt 1.

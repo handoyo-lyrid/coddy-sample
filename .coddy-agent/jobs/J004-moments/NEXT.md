@@ -1,13 +1,12 @@
-Written: 2026-11-28T17:31Z by S-20261128-1715
-Working tree: branch task/055-page-check from job/J004-moments (054 merged, 169022e); spec 055 committed. A coder run of 055 may be in progress (see `.coddy-agent/run.lock`).
+Written: 2026-11-28T17:34Z by S-20261128-1715
+Working tree: branch task/056-readme from job/J004-moments (055 merged, 2a0f8af); spec 056 committed. A coder run of 056 may be in progress (see `.coddy-agent/run.lock`).
 Main directive seen: 2026-11-28 (lists Moments; says stop and ask after 1 job)
 Project directive seen: 2026-11-28
 Supervisor: the owner set Opus 5.5 (`claude-opus-5-5`) at effort high for this job, in conversation, under the profile name `supervisor-default` (see `JOB.md`, Settings).
 
 ## Do next
-1. Review task 055 (attempt 1), the page check; then run it yourself (`-p moments-e2e`, then `down -v`) and read the screenshots.
-2. Then task 056, the README (moments, search, the model in the image and its download at build time, the bigger image, analysis time, `TRANSCRIBE_THREADS`), the project facts in `AGENTS.md`, the scorecard row in `.coddy-agent/COACHING.md`.
-3. Close the job: verify "Done when" from a fresh clone under another Compose project name (tests, page check, and a restart of backend and worker of that copy with a dismissed moment read back). Do not rebuild the owner's copy without asking; when asked, tell them the first build downloads the speech model (about 145 MB) and the image grows to 1.8 GB, and that their two videos can be analysed with "Find moments".
+1. Review task 056 (attempt 1), the README; compare it with `README.md` in the scratch copy `ref` of S-20261128-1457. Then the project facts in `AGENTS.md` and the scorecard row in `.coddy-agent/COACHING.md`.
+2. Close the job: verify "Done when" from a fresh clone under another Compose project name (tests, page check, and a restart of backend and worker of that copy with a dismissed moment read back). Do not rebuild the owner's copy without asking; when asked, tell them the first build downloads the speech model (about 145 MB) and the image grows to 1.8 GB, and that their two videos can be analysed with "Find moments".
 
 ## How the work is done here
 - See the same section in `.coddy-agent/jobs/J002-library/NEXT.md` and `.coddy-agent/jobs/J003-clips/NEXT.md`: no dispatcher; the supervisor runs the coder in the foreground with a 9 minute limit; a scratch copy always gets its own `-p`; the coder's acceptance commands are the build and its own test files, and the supervisor runs the full suite; no `docker compose up` on the owner's copy; every number in a record comes from a command, the time included (`date -u`).
