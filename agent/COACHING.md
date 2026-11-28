@@ -24,7 +24,8 @@ What makes specs succeed here. Update when you learn something, and remove what 
 
 Kinds of task that needed higher effort, a stronger profile, or the supervisor.
 
-- Nothing so far. All 19 tasks ran on `coder-default` at its default effort.
+- Nothing so far. All 28 tasks of jobs 1 and 2 ran on `coder-default` at its default effort.
+- Slowest kind of task: documentation added to existing files when the coder's editing tool does not work and it rewrites whole files through the shell (four to six and a half minutes for 15 to 20 docstrings). Keep such a task to about 20 docstrings while the run limit is nine minutes.
 
 ## Diagnoses
 
@@ -47,3 +48,6 @@ One row per job, updated when the job closes.
 | Job | Tasks | Accepted first try | After retry | Rewritten or split | Escalated | Done by supervisor |
 |---|---|---|---|---|---|---|
 | J001-foundation | 9 | 9 | 0 | 0 | 0 | 0 |
+| J002-library | 19 | 18 | 1 (task 020, see below) | 0 | 0 | 0 |
+
+Notes on J002: task 020 was dispatched three times. The first run was stopped by the spending limit on the coder's key and the second came back BLOCKED (the model could not call its editing tool, and the supervisor's note had forbidden the shell); neither is a retry in the framework's sense, and the third run passed. Three pieces of work were split before any dispatch, when the reference version showed they were too large: the upload API (013 and 014), the library page (022 and 027) and the last documentation task (026 and 028). In five tasks the supervisor touched the result during review: a final newline in 024, 025 and 028, two comment lines in 027, and in 020 its own slip in the guide. Coder time for the job: 3,455 seconds for 21 runs (1,504 for tasks 010 to 019, 1,951 for the 11 runs of the second session).

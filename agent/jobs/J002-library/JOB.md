@@ -1,6 +1,6 @@
 # J002: Library: upload and browse
 
-Status: OPEN
+Status: DONE
 Opened: 2026-11-28 by S-20261128-0323
 Source: project directive work queue item "Library: upload and browse"
 Project directive updated: 2026-11-27
@@ -48,5 +48,31 @@ Decisions: `agent/DECISIONS.md` entries 13 to 19 (and 7 for the queue table).
 | 028 | docs-media: document the media functions and the test setup; the documentation test covers everything | accepted |
 | 023 | readme: bring the README up to date (runs last) | accepted |
 
+## Proposed changes to the directive
+For the owner. The supervisor has not edited the directive.
+
+1. "What the owner has decided", the line on the four parts: it names MinIO. The official MinIO images can no longer be pulled, and on 2026-11-28 the owner chose RustFS (decision 1). Suggested wording: "S3-compatible object storage (RustFS)". There are also five services now, with the worker.
+2. "Granted", the line on container images: it lists Postgres, MinIO and language runtimes. The frontend is served by `nginx:1.29-alpine`, which the owner allowed in conversation (decision 12). Suggested wording: "Pull public container images for Postgres, RustFS, nginx and language runtimes."
+3. A possible new grant: a headless browser image for scripted page checks (for example Playwright's). The page has not been seen in a real browser by an agent: the framework's skill puts a scripted browser in the project's containers first, and no grant covers such an image.
+
 ## Outcome
-Not closed yet.
+Closed on 2026-11-28 by S-20261128-0447. Delivered on branch `job/J002-library`, 19 tasks (010 to 028).
+
+- **Upload:** the browser cuts a file into parts of 16 MiB and sends them one after the other through the backend into a multipart upload of the object storage. Neither side holds more than one part in memory. A failed part is tried three times; an upload that fails for good is cancelled on the server. Originals are stored unchanged and no route modifies or deletes one.
+- **Processing:** a worker service takes a job from the queue in the database, reads duration, picture size, rotation, codec, HDR and recording time with ffprobe straight from the storage, and makes a JPEG thumbnail and an H.264/AAC preview (at most 1280 pixels and 30 frames per second, HDR tone-mapped, rotation applied). A file that is not a video is marked failed with the reason.
+- **Library:** `GET /api/videos` lists the videos; thumbnail and preview are served with byte ranges. The page has two views, Library and System status; the library uploads with progress, lists every video with its state, polls while one is processing, and plays ready videos.
+- **Tests:** 130 backend tests and 53 frontend tests. The backend tests run in a database and a bucket of their own (decision 19).
+- **Documentation:** the README describes the system as it is; every backend module, class and function has a docstring and a test keeps it so; every frontend module is commented.
+
+Checked against "Done when", from a fresh clone of the branch with all images built without cache, under another Compose project name and with the two published ports moved to 18000 and 18080 by an override file so that the owner's running copy was not disturbed:
+
+- `docker compose up -d --wait` exit 0, five services, `GET /api/health` 200 through both ports.
+- `docker compose run --rm backend pytest -q`: 130 passed. Among them `test_an_uploaded_clip_appears_in_the_library_with_duration_thumbnail_and_preview` (uploads a generated clip, finds it in the library API with the right duration, a thumbnail and a preview that ffprobe accepts) and the phone footage tests (HEVC, rotated, variable frame rate).
+- `docker compose run --rm frontend-test`: 53 passed; type check clean.
+- By hand through the frontend port of the running system: a generated 5 second clip and a phone-style clip (HEVC, rotated 90 degrees, variable frame rate, with a creation time) were each ready a few seconds after upload, the second one as 360x640 with its recording time; thumbnails are JPEG, the preview answers a byte range with 206, and the worker's log shows both jobs.
+
+Not done, and why:
+
+- **Nobody has looked at the page in a browser.** Everything above is tests and requests. The owner's running copy has the new page; please look at it once (upload, list, player, a portrait video).
+- An interrupted upload leaves a row "Upload not finished" that cannot be removed from the page; there is no paging beyond the newest 200 videos; a video cannot be deleted. All three are in the README under known limits and in decision 21.
+- FastAPI's interactive API page at `/docs` on port 8000 is still switched on. It loads its script from a public CDN when opened in a browser. No video data is involved, but the directive says no cloud services: the owner may want it switched off in job 3.
