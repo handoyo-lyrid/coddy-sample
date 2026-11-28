@@ -120,3 +120,7 @@
 ## 2026-11-28T17:34Z  S-20261128-1715
 - Did: merged task 055 (2a0f8af). Wrote the README changes in the scratch copy (a new section "Suggested moments" with the search, the five new routes, the two settings, the counts 332 and 139, the image size 1.8 GB from `docker images`, the longer page check) and the spec for task 056 with the eleven replacements given exactly.
 - Next: dispatch task 056-readme attempt 1.
+
+## 2026-11-28T17:36Z  S-20261128-1715
+- Did: dispatched task 056 attempt 1 (session ses_coddy056readme, 99 seconds, exit 0), report DONE; written through the guide's shell patterns. Reviewed: only `README.md`, the report and the run log; the README is byte for byte the reference (ASCII, LF, one final newline). Reran the seven checks: as expected. Accepted task 056. All 16 tasks of the job are accepted.
+- Next: merge 056; project facts in `AGENTS.md`, the scorecard; then the final check from a fresh clone.

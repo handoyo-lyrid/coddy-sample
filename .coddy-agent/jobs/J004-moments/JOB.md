@@ -45,7 +45,7 @@ Decisions: `.coddy-agent/DECISIONS.md` entries 28 to 33. The queue, the worker, 
 | 053 | frontend-search: a search over what was said | accepted |
 | 054 | frontend-library-search: the search in the library, opening a video at the time found (split from 053 before any dispatch) | accepted |
 | 055 | page-check: moments in a real browser | accepted |
-| 056 | readme: bring the README up to date | planned |
+| 056 | readme: bring the README up to date | accepted |
 
 ## Outcome
 Filled in when the job closes.
