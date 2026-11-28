@@ -13,3 +13,8 @@
 ## 2026-11-28T15:45Z  S-20261128-1457
 - Did: reference version of task 040 in the scratch clone (Compose project `momentsref`, ports 18000 and 18080): migration 0004, models `Moment` and `TranscriptSegment`, the three video columns, the cleanup, 20 new tests. The comparison of models and database passes with the generated `tsvector` column and the GIN index; full backend suite 232 passed in 162 seconds. Wrote the spec for task 040 with every file given complete (filled from the reference copy by a scratch helper).
 - Next: dispatch task 040-moments-model attempt 1.
+
+## 2026-11-28T16:05Z  S-20261128-1457
+- Did: dispatched task 040 attempt 1 (coder-default, session ses_coddy040momentsmodel, 59 seconds, exit 0). Report: DONE. Reviewed: only the four named files, the report and the run log changed; all four files are byte for byte the reference copy's (no byte-order mark, no carriage return, ASCII, one final newline). Reran: build exit 0; the four model and migration test files 43 passed; full backend suite 232 passed in 220 seconds. Accepted task 040.
+- Learned: the analysis can decode the sound once to a raw file that both the level reader and the speech recogniser read (decision 28 corrected: a file rather than a pipe, so `run_ffmpeg` and its time limit are reused). Reference of task 041 (`backend/app/signals.py`, numpy, a generated 30 second fixture with speech, a loud tone, pink noise and two cuts): 13 tests pass at the first run.
+- Next: merge 040, write and dispatch the spec for task 041.

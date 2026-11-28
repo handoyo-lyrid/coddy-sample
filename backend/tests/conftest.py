@@ -63,8 +63,8 @@ def prepare_storage(test_database: None) -> None:
 
 
 def _empty_library() -> None:
-    """Delete every job, every clip, every video, every stored object and every unfinished upload in the tests'
-    database and bucket.
+    """Delete every job, every moment, every transcript segment, every clip, every video, every stored
+    object and every unfinished upload in the tests' database and bucket.
 
     It first makes sure the settings point at the tests' database and bucket and raises RuntimeError
     otherwise, so it can never delete the application's data.
@@ -72,6 +72,9 @@ def _empty_library() -> None:
     require_test_targets()
     with get_engine().begin() as connection:
         connection.execute(sqlalchemy.text("DELETE FROM jobs"))
+        # Moments and transcript segments point at videos and moments at clips, so they go before both.
+        connection.execute(sqlalchemy.text("DELETE FROM moments"))
+        connection.execute(sqlalchemy.text("DELETE FROM transcript_segments"))
         # Clips point at videos, so they have to go first.
         connection.execute(sqlalchemy.text("DELETE FROM clips"))
         connection.execute(sqlalchemy.text("DELETE FROM videos"))

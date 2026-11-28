@@ -39,3 +39,4 @@
 {"at":"2026-11-28T07:54:37Z","task":"039-frontend-video-panel","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy039frontendvideopanel","exit":0,"seconds":109}
 {"at":"2026-11-28T08:09:57Z","task":"037-page-check","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy037pagecheck","exit":0,"seconds":149}
 {"at":"2026-11-28T08:16:00Z","task":"038-readme","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy038readme","exit":0,"seconds":106}
+{"at":"2026-11-28T15:21:51Z","task":"040-moments-model","attempt":1,"profile":"coder-default","tool":"opencode","model":"lyrid/inkling-2-mini","effort":"default","session":"ses_coddy040momentsmodel","exit":0,"seconds":59}

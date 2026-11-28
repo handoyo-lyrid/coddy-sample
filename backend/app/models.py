@@ -6,8 +6,8 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, Double, ForeignKey, Identity, Index, Integer, Text, Uuid, func, text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Computed, DateTime, Double, ForeignKey, Identity, Index, Integer, Text, Uuid, func, text
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -56,10 +56,15 @@ class Video(Base):
     processing and are null before; `width` and `height` are the picture as it is shown, with the
     rotation already applied. `thumbnail_key` and `preview_key` are the object keys of the generated
     files, null until the video is ready. `error` says why processing failed.
+
+    `analysis_status` is null for a video that was never analysed, then `queued`, then `done` or
+    `failed`; `analysis_error` says why the analysis failed. `transcript_language` is the language the
+    speech recogniser detected, null when the video has no speech or was not analysed.
     """
     __tablename__ = "videos"
     __table_args__ = (
         CheckConstraint("status IN ('uploading', 'processing', 'ready', 'failed')", name="ck_videos_status"),
+        CheckConstraint("analysis_status IN ('queued', 'done', 'failed')", name="ck_videos_analysis_status"),
         Index("ix_videos_created_at", "created_at"),
     )
 
@@ -82,6 +87,9 @@ class Video(Base):
     thumbnail_key: Mapped[str | None] = mapped_column(Text)
     preview_key: Mapped[str | None] = mapped_column(Text)
     error: Mapped[str | None] = mapped_column(Text)
+    analysis_status: Mapped[str | None] = mapped_column(Text)
+    analysis_error: Mapped[str | None] = mapped_column(Text)
+    transcript_language: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -117,3 +125,66 @@ class Clip(Base):
     error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class Moment(Base):
+    """One candidate moment that the analysis proposed in a video (table `moments`).
+
+    `rank` orders the candidates of one video, 1 being the best, and `score` is between 0 and 1.
+    `reason` is the plain-language explanation shown to a person, and `signals` the list of events it
+    was built from (each with `kind`, `start_seconds`, `end_seconds`, `strength` and `detail`).
+    `suggested_start_seconds` and `suggested_end_seconds` are what the analysis proposed and never
+    change; `start_seconds` and `end_seconds` start equal to them and hold the person's adjustment.
+    `status` is `suggested` until a person accepts or dismisses it. `clip_id` is the clip made when it
+    was accepted.
+    """
+
+    __tablename__ = "moments"
+    __table_args__ = (
+        CheckConstraint("status IN ('suggested', 'accepted', 'dismissed')", name="ck_moments_status"),
+        CheckConstraint("start_seconds >= 0 AND end_seconds > start_seconds", name="ck_moments_range"),
+        CheckConstraint(
+            "suggested_start_seconds >= 0 AND suggested_end_seconds > suggested_start_seconds",
+            name="ck_moments_suggested_range",
+        ),
+        Index("ix_moments_video_id_rank", "video_id", "rank"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    video_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("videos.id", name="fk_moments_video_id_videos"))
+    rank: Mapped[int] = mapped_column(Integer)
+    score: Mapped[float] = mapped_column(Double)
+    reason: Mapped[str] = mapped_column(Text)
+    signals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    suggested_start_seconds: Mapped[float] = mapped_column(Double)
+    suggested_end_seconds: Mapped[float] = mapped_column(Double)
+    start_seconds: Mapped[float] = mapped_column(Double)
+    end_seconds: Mapped[float] = mapped_column(Double)
+    status: Mapped[str] = mapped_column(Text, server_default="suggested")
+    clip_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("clips.id", name="fk_moments_clip_id_clips"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class TranscriptSegment(Base):
+    """One piece of transcribed speech in a video (table `transcript_segments`).
+
+    `start_seconds` and `end_seconds` are positions in the video and `content` is the words said.
+    `search_vector` is computed by the database from `content` and is what search looks in; the
+    `simple` configuration splits words without stemming, so it works the same for every language.
+    """
+
+    __tablename__ = "transcript_segments"
+    __table_args__ = (
+        Index("ix_transcript_segments_video_id_start_seconds", "video_id", "start_seconds"),
+        Index("ix_transcript_segments_search_vector", "search_vector", postgresql_using="gin"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    video_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("videos.id", name="fk_transcript_segments_video_id_videos")
+    )
+    start_seconds: Mapped[float] = mapped_column(Double)
+    end_seconds: Mapped[float] = mapped_column(Double)
+    content: Mapped[str] = mapped_column(Text)
+    search_vector: Mapped[Any] = mapped_column(TSVECTOR, Computed("to_tsvector('simple', content)", persisted=True))
