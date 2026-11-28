@@ -50,3 +50,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 013 attempt 1 (coder-default, session ses_coddy013uploadstart, 167 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the six files the spec named; `schemas.py`, `conftest.py` and the test file are identical to the spec; `config.py` and `main.py` changed by exactly the lines asked for; `videos.py` is the coder's own, with the five helpers under the fixed names and the one route. No byte-order marks. Reran the three acceptance commands: build exit 0, 54 passed, `videos` empty afterwards. Accepted task 013.
 - Learned: the coder said it mangled two tracked files with a shell edit and restored them from git before redoing the edits with its file tool. Its rules (C6) tell it to leave git alone; here it only undid its own damage and the result is clean, but the rule and the practical need pull in different directions.
 - Next: merge task 013, write the spec for task 014 from the reference tried in scratch.
+
+## 2026-11-28T03:59Z  S-20261128-0323
+- Did: merged task 013 into the job branch (8ec1a69). Wrote the spec for task 014 from the reference tried in scratch: the complete test file (16 tests in all, the first five unchanged), and the three routes specified step by step. Ran the final test file against the reference implementation once more in the scratch copy: 61 passed.
+- Learned: added one line to the spec's constraints: repair a damaged file with the file tool, do not use git to restore it.
+- Next: dispatch task 014-upload-parts attempt 1.
