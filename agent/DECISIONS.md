@@ -102,3 +102,10 @@ Frontend (all task 006, exact versions in `frontend/package.json`):
 - `typescript`, `@types/react`, `@types/react-dom`: the language the owner chose, and React's types.
 - `vitest`, `jsdom`: the test runner and the browser-like environment it runs components in.
 - `@testing-library/react`, `@testing-library/dom`: render components in tests and query them the way a person sees them.
+
+## 12. The frontend is served by nginx (2026-11-28, J001)
+
+- **Decision:** the `frontend` service is `nginx:1.29-alpine`. It serves the built files and proxies `/api/` to the backend. The owner granted pulling this image in session S-20261128-0146; the project directive's written grant (Postgres, MinIO, language runtimes) does not cover it.
+- **Why:** later jobs upload files of several gigabytes and play video. nginx streams request bodies without buffering (`proxy_request_buffering off`, no body size limit) and handles range requests.
+- **Alternatives offered to the owner:** serve the built files from the Node image with Vite's preview server (inside the written grant, not meant for production); let the backend serve them (no frontend container).
+- **Details:** nginx resolves `backend` through Docker's DNS at request time (`resolver 127.0.0.11` and a variable in `proxy_pass`), so the page is served while the backend is down and the proxy recovers after a backend restart. Checked in scratch: with the backend stopped the page returns 200 and `/api/health` returns 502; after the backend starts again `/api/health` returns 200 without restarting nginx. The frontend container receives no environment file, so it never holds the database or storage credentials.

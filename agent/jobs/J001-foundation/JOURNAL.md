@@ -91,3 +91,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 007 attempt 1 (coder-default, session ses_coddy007statuspage, 77 seconds, exit 0). Report: DONE. Reviewed the whole diff: only the files the spec named; both test files are byte-identical to the spec's content (nothing weakened, G13); `styles.css` matches the spec; `health.ts` and `App.tsx` are the coder's own and implement the specified behaviour with no `any`. Reran the four acceptance commands: all pass (12 tests in 2.6 seconds, typecheck clean, build succeeds). Accepted task 007.
 - Learned: giving the tests complete and the implementation by behaviour worked on the first attempt.
 - Next: merge task 007. Ask the owner about the nginx image before writing the spec for task 008.
+
+## 2026-11-28T03:11Z  S-20261128-0146
+- Did: merged task 007 into the job branch (fast-forward, 7d664d2). Asked the owner how the built frontend should be served, because nginx is outside the written grant; the owner chose "Allow nginx" (decision 12). Built the planned three-stage image in scratch and ran it on the real stack's network: the page and `/api/health` both answer on port 8080, unknown paths fall back to the page, the page stays up while the backend is stopped (API 502), and the proxy recovers after the backend restarts. Removed the probe container and image. Wrote the spec for task 008.
+- Learned: a fixed `proxy_pass http://backend:8000` would stop nginx from starting when the backend is down and would keep a stale address after a backend restart; resolving at request time avoids both.
+- Next: dispatch task 008 attempt 1.
