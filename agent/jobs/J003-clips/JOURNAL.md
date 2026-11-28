@@ -26,3 +26,8 @@ Append-only. One entry per checkpoint.
 - Did: dispatched task 030 attempt 1 (coder-default, session ses_coddy030clipcut, 127 seconds, exit 0). Report: DONE. Reviewed: only `media.py`, the new test file and the report changed; nothing was removed from `media.py`; the test file is identical to the supervisor's copy; the argument list in `make_clip` matches the spec item by item; the constants are commented, the helper and the function have docstrings that give the reasons, and the `-ss` argument carries its comment. Reran: build exit 0, full suite 151 passed in 135 seconds (the ten new tests and the documentation test among them). Accepted task 030.
 - Learned: with only its own test files to run the coder needed two minutes instead of seven and a half. Its editing tool worked in this run.
 - Next: merge 030. Then task 031, the clips API: reference in the scratch copy first.
+
+## 2026-11-28T07:15Z  S-20261128-0643
+- Did: merged task 030 into the job branch (1fad92d). Wrote a reference `clips.py` (create, list, get), the schemas and a test file in the scratch copy; 30 new tests and the documentation test pass (47 passed). One of the supervisor's own tests had a mistake (a keyword given twice); fixed before the spec was written. Wrote the spec for task 031: the schemas and the test file given complete, the three routes described by their steps in order with every status and message.
+- Learned: trying the reference first caught a broken test before the coder saw it; a coder given that test file complete could only have failed or weakened it.
+- Next: dispatch task 031-clip-api attempt 1.
