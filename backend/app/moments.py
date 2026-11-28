@@ -218,3 +218,133 @@ def find_events(
         + scene_events(changes, duration_seconds)
     )
     return sorted(events, key=lambda event: (event.start_seconds, KIND_ORDER.index(event.kind)))
+
+
+# Events are grouped into one candidate when one starts at most this many seconds after the group ends.
+GROUP_GAP_SECONDS = 1.0
+# A candidate starts this many seconds before its first event and ends this many after its last.
+PAD_SECONDS = 1.0
+# A candidate is at least MIN_CANDIDATE_SECONDS and at most MAX_CANDIDATE_SECONDS long, as far as the
+# video allows: shorter is too short to share, longer is no longer a moment.
+MIN_CANDIDATE_SECONDS = 3.0
+MAX_CANDIDATE_SECONDS = 30.0
+# At most this many candidates are proposed for one video.
+MAX_CANDIDATES = 12
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """A proposed moment: where it starts and ends, its score from 0 to 1, the reason shown to a
+    person, and the events it was built from, ordered by start."""
+
+    start_seconds: float
+    end_seconds: float
+    score: float
+    reason: str
+    events: tuple[Event, ...]
+
+
+def group_events(events: list[Event]) -> list[list[Event]]:
+    """Return the events grouped into one list per nearby run, in order of the groups.
+
+    Events are sorted by (start_seconds, KIND_ORDER) first. An event joins the current group when
+    it starts no more than GROUP_GAP_SECONDS after the group's end; otherwise it starts a new
+    group. The group's end is the latest end_seconds of its events, so a long event keeps its group
+    open for later events.
+    """
+    sorted_events = sorted(events, key=lambda event: (event.start_seconds, KIND_ORDER.index(event.kind)))
+    groups: list[list[Event]] = []
+    group_end = 0.0
+    for event in sorted_events:
+        if groups and event.start_seconds <= group_end + GROUP_GAP_SECONDS:
+            groups[-1].append(event)
+            group_end = max(group_end, event.end_seconds)
+        else:
+            groups.append([event])
+            group_end = event.end_seconds
+    return groups
+
+
+def place(centre: float, length: float, lower: float, upper: float) -> tuple[float, float]:
+    """Return the span of length centred on centre, kept inside lower..upper.
+
+    When the span would go below lower it starts at lower; when it would pass upper it ends at
+    upper; when it does not fit between lower and upper it is the whole span.
+    """
+    start = centre - length / 2
+    end = start + length
+    if start < lower:
+        start, end = lower, lower + length
+    if end > upper:
+        start, end = upper - length, upper
+    return (max(lower, start), end)
+
+
+def score_of(events: list[Event]) -> float:
+    """Return the score from 0 to 1 of one group of events.
+
+    Each kind present multiplies the remaining weight by 1 minus the strongest event of that kind,
+    so different signals together count more than one alone and repeats of one signal count once.
+    """
+    remaining = 1.0
+    for kind in KIND_ORDER:
+        strongest = max((event.strength for event in events if event.kind == kind), default=None)
+        if strongest is not None:
+            remaining *= 1.0 - strongest
+    return round(1.0 - remaining, 3)
+
+
+def reason_of(events: list[Event]) -> str:
+    """Return the reason shown for one candidate: one sentence per kind present.
+
+    The strongest event of each kind is used, the first of equally strong ones; the sentences are
+    ordered strongest first, with kinds of equal strength in KIND_ORDER and joined with one space.
+    """
+    strongest_by_kind: dict[str, Event] = {}
+    for event in events:
+        current = strongest_by_kind.get(event.kind)
+        if current is None or event.strength > current.strength:
+            strongest_by_kind[event.kind] = event
+    chosen = sorted(
+        strongest_by_kind.values(),
+        key=lambda event: (-event.strength, KIND_ORDER.index(event.kind)),
+    )
+    return " ".join(event.detail for event in chosen)
+
+
+def candidate_of(group: list[Event], duration_seconds: float) -> Candidate:
+    """Return the candidate built from one group of events.
+
+    The span starts PAD_SECONDS before the group's first event and ends PAD_SECONDS after its
+    last, kept inside the video. Shorter than MIN_CANDIDATE_SECONDS it is widened to that length
+    around its middle; longer than MAX_CANDIDATE_SECONDS it is cut to that length around the middle
+    of its strongest event, staying inside the padded span.
+    """
+    start = max(0.0, min(event.start_seconds for event in group) - PAD_SECONDS)
+    end = min(duration_seconds, max(event.end_seconds for event in group) + PAD_SECONDS)
+    if end - start < MIN_CANDIDATE_SECONDS:
+        start, end = place((start + end) / 2, MIN_CANDIDATE_SECONDS, 0.0, duration_seconds)
+    elif end - start > MAX_CANDIDATE_SECONDS:
+        strongest = max(group, key=lambda event: event.strength)
+        middle = (strongest.start_seconds + strongest.end_seconds) / 2
+        start, end = place(middle, MAX_CANDIDATE_SECONDS, start, end)
+    return Candidate(
+        start_seconds=round(start, 2),
+        end_seconds=round(end, 2),
+        score=score_of(group),
+        reason=reason_of(group),
+        events=tuple(group),
+    )
+
+
+def build_candidates(events: list[Event], duration_seconds: float) -> list[Candidate]:
+    """Return the proposed candidates for a video, ranked by score then by start, at most MAX_CANDIDATES.
+
+    One candidate is built per group of nearby events. Returns an empty list when the video has no
+    length.
+    """
+    if duration_seconds <= 0:
+        return []
+    candidates = [candidate_of(group, duration_seconds) for group in group_events(events)]
+    candidates.sort(key=lambda candidate: (-candidate.score, candidate.start_seconds))
+    return candidates[:MAX_CANDIDATES]

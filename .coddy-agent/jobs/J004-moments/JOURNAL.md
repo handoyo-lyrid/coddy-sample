@@ -40,3 +40,7 @@
 ## 2026-11-28T17:55Z  S-20261128-1457
 - Did: dispatched task 044 attempt 1 (session ses_coddy044momentevents, 120 seconds, exit 0; started at once with standard input closed). Report: DONE. Reviewed: only `moments.py`, its test file, the report and the run log; the test file equals the reference; the module follows the spec, with its own docstrings and lists instead of tuples while a run is built. One docstring claimed that the order of events decides the order in a reason, which is untrue (strength does); corrected that sentence myself. Reran: build exit 0, 35 passed. The module is pure, so the full suite runs after 045. Accepted task 044.
 - Next: merge 044; dispatch 045 (spec copied from scratch, 52 passed in the reference).
+
+## 2026-11-28T18:05Z  S-20261128-1457
+- Did: dispatched task 045 attempt 1 (session ses_coddy045momentcandidates, 131 seconds, exit 0), report DONE; the coder appended through the shell because its editing tool did not respond. Reviewed: only additions at the end of `moments.py`, the test file (equal to the reference), the report and the run log; the six functions follow the spec step by step, docstrings true. Reran: build exit 0, 52 passed; full backend suite 286 passed in 263 seconds. Accepted task 045.
+- Next: merge 045; reference and spec for task 046, the analysis job.
