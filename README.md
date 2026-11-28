@@ -248,5 +248,5 @@ frontend/
   package.json        dependencies
   package-lock.json   generated lock file
 e2e/                  the page check (Playwright)
-agent/                records of the agents that build this project
+.coddy-agent/         records of the agents that build this project
 ```
