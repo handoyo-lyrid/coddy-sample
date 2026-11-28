@@ -15,6 +15,8 @@ What makes specs succeed here. Update when you learn something, and remove what 
 - Standing instructions (containers only, rebuild before testing, file tool, no byte-order mark, no git, no `docker compose down`) are in `CODER-GUIDE.md` since task 020. Do not repeat them in specs; name the files and the facts of the task.
 - Size that has passed first time: up to about five files, one given test file of up to 180 lines, and up to about 200 lines of the coder's own code. The upload API as one task was judged too large before dispatch and became tasks 013 and 014.
 - For every spec that gives a fixture or a cleanup step, ask: what does this delete, and where? The supervisor's own spec for task 013 gave a fixture that emptied the application's database and bucket (fixed in task 019).
+- Never take the shell away from this coder. Its model sometimes cannot produce a call to its editing tool at all: it means to call `edit` and sends `shell` instead, over and over (task 020, attempts 1 and 2; the session export shows it saying so itself). Writing through the shell is then the only way it can change a file, and the guide gives it a tested pattern. A review note that says "use the editing tool, not the shell" turns this into a BLOCKED report.
+- When a run looks odd, export the coder's session (`opencode session export <session id>`, to scratch) and read the reasoning and tool calls. It showed the cause of the task 020 loop in a minute, and what the run cost.
 - In review, check the bytes of every changed file (byte-order mark, carriage returns, non-ASCII, final newline). The coder's file tool sometimes fails and it falls back to the shell.
 
 ## What needs more than the default
@@ -25,7 +27,7 @@ Kinds of task that needed higher effort, a stronger profile, or the supervisor.
 
 ## Diagnoses
 
-One line per missed attempt, newest last. None of these was a rejected attempt; they are results the supervisor had to touch, and the supervisor's own miss.
+One line per missed attempt, newest last. None of these was a rejected attempt; the rows up to task 019 are results the supervisor had to touch, and the supervisor's own miss.
 
 | Date | Task | Attempt | What went wrong | Cause | What changed |
 |---|---|---|---|---|---|
@@ -33,6 +35,8 @@ One line per missed attempt, newest last. None of these was a rejected attempt; 
 | 2026-11-28 | 013 | 1 | the coder damaged files while editing and used git to restore them, against its rule C6; the result was correct and was accepted | coder habit | specs said "do not use git on files"; now guide "Never" 1 |
 | 2026-11-28 | 013 | spec | the spec's `clean_library` fixture deleted every video, job and stored object in the application's own database and bucket | spec gap (the supervisor's) | task 019 moved tests to `moments_test` and `moments-test` with a guard; decision 19; briefing line above |
 | 2026-11-28 | 016 | 1 | `backend/tests/clips.py` came back with one blank line between two functions and no final newline; the supervisor fixed two characters and accepted | coder habit | guide "Always" 4 and 5 |
+| 2026-11-28 | 020 | 1 | the run ended after 34 seconds with the provider's error `ExceededBudget`; nothing changed, no report | environment (spending limit on the coder's key); not counted | asked the owner, who raised the limit |
+| 2026-11-28 | 020 | 2 | BLOCKED, nothing changed: the model could not produce a call to its editing tool and sent about forty `echo` commands instead (9 cents, twice a normal run); the supervisor's review note had forbidden the shell, so it rightly stopped | capability (tool calling) made worse by a spec gap (the supervisor's review note) | guide "Always" 3 rewritten and a tested shell pattern added to the guide; review note corrected; fresh coder session for attempt 3 |
 
 ## Scorecard
 

@@ -53,3 +53,8 @@ Run these in the repository root, in this order. Other containers of this projec
 ## Review notes (after attempt 1)
 - Attempt 1 ended before anything was changed, for a reason outside the task: the model provider refused further requests. Nothing is wrong with the spec and nothing has been done yet. Start from the beginning.
 - Required change: make the one edit to `compose.yaml` with your file editing tool. Do not run `python` on the host to edit the file (coder guide, "Always" 1 and 3). If your editing tool fails, write a BLOCKED report that says so; do not keep trying shell commands.
+
+## Review notes (after attempt 2)
+- Your BLOCKED report was the right thing to do with the note above. The note was wrong: it took the shell away from you. This note replaces it.
+- Required change: the same one edit to `compose.yaml`. Try your file editing tool at most twice. If the file has not changed, use the second pattern under "Writing a file through the shell" in `agent/CODER-GUIDE.md` ("To change part of a file"): as the old lines take the two lines `  frontend:` and `    build:` exactly as they are in `compose.yaml` now, and as the new lines take the whole block from this spec, then one empty line, then the same two lines. Run the byte check from the guide afterwards.
+- Do not send `echo` commands. Then run the acceptance commands and write your report as a new section `## Attempt 3` at the end of the existing report file.

@@ -8,7 +8,7 @@ The supervisor maintains this file. The coder never edits it.
 
 1. Run every command exactly as the spec writes it, from the repository root. Everything runs in containers through `docker compose`. Never run `python`, `pip`, `pytest`, `alembic`, `node`, `npm` or `ffmpeg` directly on the host: the host has other versions, and what they leave on disk (`node_modules`, `dist`, `__pycache__`) does not belong in the repository.
 2. Rebuild before you test: `docker compose build backend` before backend tests, `docker compose build frontend-test` before frontend tests. Tests run from the built image, not from the folders on disk, so without a rebuild you test the old code.
-3. Create and change files with your file editing tool. If it fails and you must write a file with the shell, check the file afterwards: it must not start with the bytes `EF BB BF` and must contain no carriage return. Windows shell commands add both, and that has broken a build here.
+3. Read files with your read tool and change them with your file editing tool, not with shell commands such as `cat` or `type`. If the editing tool has not changed the file after two tries, stop trying it. Do not send filler commands such as `echo` while you wait for it to work: every one costs money and none helps. Write the file through the shell with the patterns under "Writing a file through the shell" below, then carry on with the task and say in your report that you used them.
 4. Write every file with LF line endings, no byte-order mark, ASCII characters only, and exactly one newline at the end.
 5. When the spec gives a file complete ("exactly", "the whole file must be"), copy it character for character, blank lines included. The supervisor compares it byte for byte.
 
