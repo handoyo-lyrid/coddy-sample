@@ -239,3 +239,21 @@ def moment_to_out(moment: Moment) -> MomentOut:
         clip_id=moment.clip_id,
         updated_at=moment.updated_at,
     )
+
+
+class SearchHit(BaseModel):
+    """One piece of speech that matches a search: the video it is in and that video's file name, where
+    it is said in seconds, and the words."""
+
+    video_id: uuid.UUID
+    filename: str
+    start_seconds: float
+    end_seconds: float
+    text: str
+
+
+class SearchResults(BaseModel):
+    """The answer to `GET /api/search`: the best matches, and how many pieces of speech match in all."""
+
+    items: list[SearchHit]
+    total: int
