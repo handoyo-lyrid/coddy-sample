@@ -100,6 +100,10 @@ Create these four files in the repository root with exactly the content shown. U
 - Do not create a `.env` file.
 - Do not create or change any file other than the four named above and your report. In particular do not change `AGENTS.md`, `.vscode/tasks.json` or anything under `agent/`.
 
+## Settings
+- runMinutes: 9
+- reason: the dispatch skill requires the coder to run in the foreground, and the supervisor's tool can hold a foreground command for at most 10 minutes
+
 ## Acceptance
 Run these in the repository root, in this order.
 
